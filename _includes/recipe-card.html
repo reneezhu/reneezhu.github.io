@@ -1,0 +1,21 @@
+{%- comment -%}
+  食谱卡片。用法：include recipe-card.html recipe=r
+  卡片上的图标来自食谱 front matter 的 emoji（没写就用 🍞）。
+{%- endcomment -%}
+{%- assign r = include.recipe -%}
+{%- assign db = site.data.ingredients -%}
+{%- assign kcal = 0.0 -%}
+{%- for ing in r.ingredients -%}
+  {%- assign d = db[ing.item] -%}
+  {%- if d -%}{%- assign k = ing.g | times: d.kcal | divided_by: 100.0 -%}{%- assign kcal = kcal | plus: k -%}{%- endif -%}
+{%- endfor -%}
+{%- assign per = kcal | divided_by: r.servings | round -%}
+<a class="recipe-card" href="{{ r.url | relative_url }}">
+  <span class="card-emoji" aria-hidden="true">{{ r.emoji | default: "🍞" }}</span>
+  <span class="card-title">{% include t.html en=r.title zh=r.title_zh %}</span>
+  {%- if r.description %}<span class="card-desc">{% include t.html en=r.description zh=r.description_zh %}</span>{% endif %}
+  <span class="card-meta">
+    <span>{% include t.html en=r.pan_en zh=r.pan %}</span>
+    <span class="kcal"><span lang="en">~{{ per }} kcal / {{ r.unit_en | default: "serving" }}</span><span lang="zh">约 {{ per }} kcal / {{ r.unit | default: "份" }}</span></span>
+  </span>
+</a>

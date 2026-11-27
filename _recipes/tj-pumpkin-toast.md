@@ -10,6 +10,7 @@ servings: 10
 unit: 片
 unit_en: slice
 tags: [bread]
+emoji: 🎃
 ingredients:
   - { item: bread-flour,      g: 280 }
   - { item: tj-pumpkin-puree, g: 120, note: 先留 10g，面团偏干再加, note_en: "Hold back 10g; add it only if the dough feels dry" }

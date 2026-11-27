@@ -1,6 +1,6 @@
 # 个人网站
 
-用 GitHub Pages 和 Jekyll 搭的静态网站，样式是 GitHub 风格，dark/light 默认跟随系统，也可以手动切换。
+用 GitHub Pages 和 Jekyll 搭的静态网站，样式是暖色"烘焙手帐"风格（Fredoka + Nunito 字体），dark/light 默认跟随系统，也可以手动切换。
 
 线上地址：https://reneezhu.com
 

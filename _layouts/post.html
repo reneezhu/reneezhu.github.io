@@ -2,7 +2,7 @@
 layout: default
 ---
 <h1>{% include t.html en=page.title zh=page.title_zh %}</h1>
-<p class="post-meta">{{ page.date | date: "%Y-%m-%d" }}{% if page.tags.size > 0 %} · {{ page.tags | join: " · " }}{% endif %}</p>
+<p class="post-meta">{{ page.date | date: "%b %-d, %Y" }}{% for tag in page.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</p>
 
 {{ content }}
 

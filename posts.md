@@ -8,6 +8,6 @@ permalink: /posts/
 
 <ul class="post-list">
 {% for post in site.posts %}
-  <li><a href="{{ post.url | relative_url }}">{% include t.html en=post.title zh=post.title_zh %}</a><time>{{ post.date | date: "%Y-%m-%d" }}</time></li>
+  <li><a href="{{ post.url | relative_url }}">{% include t.html en=post.title zh=post.title_zh %}</a><time>{{ post.date | date: "%b %-d, %Y" }}</time></li>
 {% endfor %}
 </ul>
