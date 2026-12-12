@@ -1,8 +1,8 @@
 ---
 title: 50% Whole Wheat Poolish Loaf
 title_zh: 50% 全麦波兰种吐司
-description: Half whole wheat, half bread flour. All the whole wheat goes into an overnight poolish, which gives a soft crumb and a deeper, nutty flavor.
-description_zh: 全麦粉和高筋粉各占一半，全麦粉全部提前做成波兰种，组织更柔软，麦香也更浓。
+description: A high-hydration (71%) loaf, half whole wheat and half bread flour. All the whole wheat goes into an overnight poolish, which gives a moist, soft crumb and a deeper, nutty flavor.
+description_zh: 71% 高含水量吐司，全麦粉和高筋粉各占一半。全麦粉全部提前做成波兰种，组织湿润柔软，麦香也更浓。
 pan: 450g 吐司模
 pan_en: 450g loaf pan
 batch: { name: 450g 吐司, unit: 条, name_en: 450g loaf, unit_en: loaf }
