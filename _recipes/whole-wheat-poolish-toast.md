@@ -30,7 +30,7 @@ ingredients:
 3. **Add the butter.** Add the softened 15g butter and knead until the dough stretches into a fairly thin windowpane. Small tears are normal with whole wheat.
 4. **First rise.** Let it rise somewhere warm until about doubled, 45–60 minutes. It's ready when a floured finger leaves a dent that doesn't spring back.
 5. **Divide and shape.** Degas, divide into 3 equal pieces, round them and rest 15 minutes. Roll each piece into a long oval, roll it up, and place the 3 rolls side by side in the 450g pan.
-6. **Second rise.** Proof until the dough reaches 80–90% of the pan height (70–80% if baking with the lid on), about 40–50 minutes.
+6. **Second rise.** Proof until the dough reaches 80–90% of the pan height, about 40–50 minutes.
 7. **Bake.** Bake at 180°C (350°F) on the lower rack of a preheated oven for about 35 minutes. Tent with foil if the top browns too fast. The center should read about 93°C.
 8. **Cool.** Unmold right away and cool on a rack on its side. Slice only once completely cool.
 
@@ -44,7 +44,7 @@ ingredients:
 3. **加黄油。** 加入软化的 15g 黄油，揉到能拉出较薄的膜。全麦面团的膜容易有小破洞，属于正常现象。
 4. **一发。** 放在温暖处发酵到约 2 倍大，大约 45–60 分钟。手指蘸粉戳洞不回缩就可以了。
 5. **分割整形。** 排气后平均分成 3 份，滚圆后松弛 15 分钟。每份擀成长条再卷起，三个卷并排放进 450g 吐司模。
-6. **二发。** 发到模具约 8–9 分满（盖盖做方包的话发到 7–8 分满），大约 40–50 分钟。
+6. **二发。** 发到模具约 8–9 分满，大约 40–50 分钟。
 7. **烘烤。** 放入预热好的烤箱，180°C 下层烤约 35 分钟。表面上色太快就盖锡纸。中心温度到 93°C 左右就熟了。
 8. **脱模放凉。** 出炉后立刻脱模，侧放在网架上，放到完全凉透再切。
 
