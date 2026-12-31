@@ -1,0 +1,447 @@
+---
+title: A Map of Attention Mechanisms
+title_zh: 注意力机制全景图
+description: Full, sparse and linear attention, and how the variants relate to each other
+description_zh: 全注意力、稀疏注意力、线性注意力，以及各个变体之间的关系
+tags: [llm, attention]
+math: true
+---
+
+<div lang="en" markdown="1">
+
+In this post I walk through the main attention mechanisms in use today. I sort them into three families by which tokens a query looks at and what that costs: **full attention**, **sparse attention** and **linear attention**.
+
+## The map {#overview}
+
+<div class="figure" markdown="0">
+{% include attention/tree.html lang="en" %}
+<p class="fig-caption">Click a node to jump to its section. Solid arrows go from an idea to what was built on it; dashed arrows mark a looser link. N is the sequence length.</p>
+</div>
+
+## 1. Full attention {#full-attention}
+
+In this family, every token attends to every token before it. The variants differ in how they produce and store the keys and values (KV).
+
+### Scaled dot-product attention {#scaled-dot-product}
+
+Let's start with the most basic one, introduced under this name in the 2017 paper [Attention Is All You Need](https://arxiv.org/abs/1706.03762).
+
+Each token produces three vectors: a query (what am I looking for?), a key (what do I contain?) and a value (what do I pass on?). The dot product of a query with every key scores how relevant each token is, softmax turns the scores into weights that sum to 1, and the output is the weighted sum of the values. Dividing by $$\sqrt{d_k}$$, where $$d_k$$ is the key dimension, keeps the scores from growing so large that softmax saturates and its gradients vanish.
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+$$
+
+<details markdown="1">
+<summary>PyTorch implementation</summary>
+
+```python
+import math
+import torch
+import torch.nn as nn
+
+class SelfAttention(nn.Module):
+    def __init__(self, embed_dim: int, head_dim: int = None):
+        super().__init__()
+        self.embed_dim = embed_dim
+        self.head_dim = head_dim or embed_dim
+
+        # Linear projections for Query, Key, and Value
+        self.q_proj = nn.Linear(embed_dim, self.head_dim, bias=False)
+        self.k_proj = nn.Linear(embed_dim, self.head_dim, bias=False)
+        self.v_proj = nn.Linear(embed_dim, self.head_dim, bias=False)
+        self.out_proj = nn.Linear(self.head_dim, embed_dim)
+
+    def forward(self, x: torch.Tensor, mask: torch.Tensor = None) -> torch.Tensor:
+        """
+        Args:
+            x: Input tensor of shape (batch_size, seq_len, embed_dim)
+            mask: Optional boolean/binary mask of shape (batch_size, 1, seq_len)
+                  or (seq_len, seq_len), where 0 indicates masked positions.
+        """
+        # 1. Project inputs into Q, K, V -> (batch_size, seq_len, head_dim)
+        q = self.q_proj(x)
+        k = self.k_proj(x)
+        v = self.v_proj(x)
+
+        # 2. Compute scaled dot-product attention scores -> (batch_size, seq_len, seq_len)
+        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+
+        # 3. Apply optional mask (e.g., for causal decoding or padding)
+        if mask is not None:
+            scores = scores.masked_fill(mask == 0, float('-inf'))
+
+        # 4. Normalize scores into attention weights
+        attn_weights = scores.softmax(dim=-1)
+
+        # 5. Compute weighted sum of values -> (batch_size, seq_len, head_dim)
+        context = torch.matmul(attn_weights, v)
+
+        # 6. Project back to embedding dimension
+        return self.out_proj(context)
+```
+
+</details>
+
+### Multi-head attention (MHA) {#mha}
+
+The same paper introduced multi-head attention. It projects the queries, keys and values $$h$$ times with different learned linear projections, runs attention on each projection in parallel, then concatenates the results.
+
+$$
+\begin{align*}
+\text{MultiHead}(Q, K, V) &= \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O \\
+\text{where}\quad \text{head}_i &= \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)
+\end{align*}
+$$
+
+Why bother? In the paper's words:
+
+> Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
+
+The cost shows up at inference. To avoid recomputing past tokens, the model caches their keys and values for every head in every layer, and it has to load that KV cache from memory at each decoding step. The next three variants all shrink this cache.
+
+### Multi-query attention (MQA) {#mqa}
+
+In 2019, [Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/abs/1911.02150) proposed sharing a single set of keys and values across all query heads. There is far less KV to load, so incremental decoding is much faster. In the formula, the only change is that $$W^K$$ and $$W^V$$ lose their head index $$i$$:
+
+$$
+\begin{align*}
+\text{MultiQuery}(Q, K, V) &= \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O \\
+\text{where}\quad \text{head}_i &= \text{Attention}(QW_i^Q, KW^K, VW^V)
+\end{align*}
+$$
+
+The speedup isn't free, though: model quality can degrade.
+
+### Grouped-query attention (GQA) {#gqa}
+
+In 2023, a Google Research team proposed [grouped-query attention](https://arxiv.org/abs/2305.13245), an interpolation between MHA and MQA with **a single key and value head per subgroup of query heads**. It gets close to the speed of MQA with quality close to MHA.
+
+<div class="figure" markdown="0">
+<div class="fig-grid">
+<div>{% include attention/heads.html kv=8 title="Multi-head: 8 query heads, 8 key-value heads" %}<p><strong>MHA</strong><br>one KV head per query head</p></div>
+<div>{% include attention/heads.html kv=4 title="Grouped-query: 8 query heads, 4 key-value heads" %}<p><strong>GQA</strong><br>one KV head per group</p></div>
+<div>{% include attention/heads.html kv=1 title="Multi-query: 8 query heads, 1 key-value head" %}<p><strong>MQA</strong><br>one KV head for all</p></div>
+</div>
+<p class="fig-caption"><span class="key amber"></span> values &nbsp; <span class="key green"></span> keys &nbsp; <span class="key accent"></span> queries. Redrawn from Figure 2 of the <a href="https://arxiv.org/abs/2305.13245">GQA paper</a>.</p>
+</div>
+
+GQA has become very popular among recent LLMs, including Llama 4, Gemma 4, gpt-oss, MiniMax M2, Mistral Medium 3.5, MiMo, Inkling, Nemotron 3 and Qwen3.8.
+
+### Multi-head latent attention (MLA) {#mla}
+
+MLA arrived in 2024 with [DeepSeek-V2](https://arxiv.org/abs/2405.04434) and is one of that model's most important architectural innovations. Instead of sharing KV heads, it compresses the keys and values: a down-projection matrix maps them into one small latent vector per token, and only that vector is cached.
+
+At inference, the latent vector can be restored with the up-projection matrices $$W^{UK}$$ and $$W^{UV}$$. Even better, matrix multiplication is associative, so $$W^{UK}$$ can be absorbed into $$W^Q$$ and $$W^{UV}$$ into $$W^O$$. The full keys and values never need to be computed at all.
+
+There is one catch. Rotary position embeddings (RoPE) would put a position-dependent matrix between $$W^Q$$ and $$W^{UK}$$ and block that trick, so MLA carries position in a small separate key of dimension $$d_h^R$$, which is cached too.
+
+### What each one caches {#kv-cache}
+
+Here is the KV cache per token for a model with $$l$$ layers, $$n_h$$ query heads of dimension $$d_h$$, $$n_g$$ KV groups, and an MLA latent dimension of $$d_c$$:
+
+| Mechanism | What is stored | KV cache per token |
+|---|---|---|
+| MHA | one KV per head | $$2 n_h d_h l$$ |
+| GQA | one KV per group | $$2 n_g d_h l$$ |
+| MQA | one KV for all heads | $$2 d_h l$$ |
+| MLA | one latent vector + RoPE key | $$(d_c + d_h^R)\, l$$ |
+
+With DeepSeek-V2's settings, the MLA cache is about the size of GQA with only 2.25 groups.
+
+## 2. Sparse attention {#sparse-attention}
+
+Everything so far saves memory and bandwidth, but compute still grows quadratically with sequence length, because every query attends to all previous keys and values. As context windows got longer, people started to ask: are all the previous tokens really necessary?
+
+Sparse attention answers no. Each query attends only to the "important" tokens, and the variants differ in the heuristic they use to find them.
+
+### Sparse Transformer: strided and fixed {#sparse-transformer}
+
+In 2019, OpenAI's [Sparse Transformer](https://arxiv.org/abs/1904.10509) computed each output position from only a subset of the input positions, which cuts the complexity from $$O(N^2)$$ to $$O(N\sqrt{N})$$.
+
+Part of the motivation was an interesting finding: when they trained a deep Transformer with full attention on images, many layers had learned [interpretable, structured sparsity patterns](https://openai.com/index/sparse-transformer/) on their own.
+
+<div class="figure" markdown="0">
+<div class="fig-grid two">
+<div><img loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/7dc6e0e0-5197-4367-5713f976464c/e15cefbeac6813d388bd32830e3abef2/gif2_rowcol_lay19-head0.gif" alt="Animated attention pattern learned by a head in layer 19"><p>Layer 19</p></div>
+<div><img loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/7dc6e0e0-5197-4367-0db922348351/9a426965ff802c351f12ce83b2c8cc74/gif2_rowcol_lay20-head1.gif" alt="Animated attention pattern learned by a head in layer 20"><p>Layer 20</p></div>
+</div>
+<p class="fig-caption">Attention patterns learned by a 128-layer model on CIFAR-10. Source: <a href="https://openai.com/index/sparse-transformer/">OpenAI</a>.</p>
+</div>
+
+The paper also suggested combining patterns by giving different attention heads different jobs. It explored two ways to split the work between two heads:
+
+- **Strided**, which suits data with a regular structure, such as images:
+  1. One head attends to the previous $$l$$ positions, which is a sliding window.
+  2. The other attends to every $$l$$-th position.
+- **Fixed**, which suits text:
+  1. One head attends to the previous positions inside the same block of size $$l$$.
+  2. The other attends to the positions at the end of each previous block.
+
+<div class="figure" markdown="0">
+<div class="fig-grid">
+<div>{% include attention/matrix.html kind="full" title="Full attention matrix" %}<p><strong>Full</strong></p></div>
+<div>{% include attention/matrix.html kind="strided" title="Strided sparse attention matrix" %}<p><strong>Strided</strong></p></div>
+<div>{% include attention/matrix.html kind="fixed" title="Fixed sparse attention matrix" %}<p><strong>Fixed</strong></p></div>
+</div>
+<p class="fig-caption">Each row is a query, each column a token it can attend to, with <em>l</em> = 4. <span class="key accent"></span> first head &nbsp; <span class="key green"></span> second head. Redrawn from Figure 3 of the <a href="https://arxiv.org/abs/1904.10509">Sparse Transformer paper</a>.</p>
+</div>
+
+### Sliding window attention (SWA) {#sliding-window}
+
+Sliding window attention assumes that the most recent $$w$$ tokens are the most important ones. Each query attends to a fixed number of tokens, so the complexity drops to $$O(N \cdot w)$$, which is linear in sequence length.
+
+The downside is that each token sees only local context. There are two common fixes:
+
+- **Dilated sliding window:** leave gaps of size $$d$$ in the window, so it reaches further back for the same cost.
+- **Global attention:** let a few special tokens attend to every token, and let every token attend to them.
+
+<div class="figure" markdown="0">
+<div class="fig-grid">
+<div>{% include attention/matrix.html kind="sliding" title="Sliding window attention matrix" %}<p><strong>Sliding window</strong></p></div>
+<div>{% include attention/matrix.html kind="dilated" title="Dilated sliding window attention matrix" %}<p><strong>Dilated</strong></p></div>
+<div>{% include attention/matrix.html kind="global" title="Sliding window plus global token attention matrix" %}<p><strong>Window + global</strong></p></div>
+</div>
+<p class="fig-caption"><span class="key accent"></span> window &nbsp; <span class="key green"></span> global token. Shown for causal attention, where a token only looks back.</p>
+</div>
+
+### Longformer: putting them together {#longformer}
+
+In 2020, [Longformer](https://arxiv.org/abs/2004.05150) brought sliding window, dilated and global attention together in one model.
+
+It also varied the mechanism between layers as well as between heads. In its language models, lower layers use small windows without dilation, and higher layers use larger windows with some dilation on two heads. Mixing attention types across layers has since become common practice: gpt-oss and Gemma 4, for example, both combine sliding-window and global layers.
+
+## 3. Linear attention {#linear-attention}
+
+<p class="sidenote">Coming soon. This is the third branch of the map.</p>
+
+## References {#references}
+
+1. [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017)
+2. [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509) (2019)
+3. [Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/abs/1911.02150) (2019)
+4. [Longformer: The Long-Document Transformer](https://arxiv.org/abs/2004.05150) (2020)
+5. [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245) (2023)
+6. [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/abs/2405.04434) (2024)
+
+</div>
+<div lang="zh" markdown="1">
+
+这篇文章梳理目前主流的注意力机制。按照“一个 query 看哪些 token、代价多大”，我把它们分成三大类：**全注意力**、**稀疏注意力**和**线性注意力**。
+
+## 全景图 {#overview-zh}
+
+<div class="figure" markdown="0">
+{% include attention/tree.html lang="zh" %}
+<p class="fig-caption">点击节点可跳到对应小节。实线箭头从一个想法指向在它之上发展出来的机制，虚线表示较松的关联。N 是序列长度。</p>
+</div>
+
+## 1. 全注意力 {#full-attention-zh}
+
+这一类里，每个 token 都会关注它之前的所有 token。各个变体的区别在于怎样产生和存储 key 和 value（KV）。
+
+### 缩放点积注意力（Scaled dot-product） {#scaled-dot-product-zh}
+
+先从最基础的开始。这个名字出自 2017 年的论文 [Attention Is All You Need](https://arxiv.org/abs/1706.03762)。
+
+每个 token 会产生三个向量：query（我在找什么）、key（我有什么）和 value（我要传递什么）。query 和每个 key 做点积，得到各个 token 的相关性分数；softmax 把分数变成总和为 1 的权重；输出就是 value 的加权和。除以 $$\sqrt{d_k}$$（$$d_k$$ 是 key 的维度）是为了避免分数过大，否则 softmax 会饱和、梯度会消失。
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+$$
+
+<details markdown="1">
+<summary>PyTorch 实现</summary>
+
+```python
+import math
+import torch
+import torch.nn as nn
+
+class SelfAttention(nn.Module):
+    def __init__(self, embed_dim: int, head_dim: int = None):
+        super().__init__()
+        self.embed_dim = embed_dim
+        self.head_dim = head_dim or embed_dim
+
+        # Linear projections for Query, Key, and Value
+        self.q_proj = nn.Linear(embed_dim, self.head_dim, bias=False)
+        self.k_proj = nn.Linear(embed_dim, self.head_dim, bias=False)
+        self.v_proj = nn.Linear(embed_dim, self.head_dim, bias=False)
+        self.out_proj = nn.Linear(self.head_dim, embed_dim)
+
+    def forward(self, x: torch.Tensor, mask: torch.Tensor = None) -> torch.Tensor:
+        """
+        Args:
+            x: Input tensor of shape (batch_size, seq_len, embed_dim)
+            mask: Optional boolean/binary mask of shape (batch_size, 1, seq_len)
+                  or (seq_len, seq_len), where 0 indicates masked positions.
+        """
+        # 1. Project inputs into Q, K, V -> (batch_size, seq_len, head_dim)
+        q = self.q_proj(x)
+        k = self.k_proj(x)
+        v = self.v_proj(x)
+
+        # 2. Compute scaled dot-product attention scores -> (batch_size, seq_len, seq_len)
+        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+
+        # 3. Apply optional mask (e.g., for causal decoding or padding)
+        if mask is not None:
+            scores = scores.masked_fill(mask == 0, float('-inf'))
+
+        # 4. Normalize scores into attention weights
+        attn_weights = scores.softmax(dim=-1)
+
+        # 5. Compute weighted sum of values -> (batch_size, seq_len, head_dim)
+        context = torch.matmul(attn_weights, v)
+
+        # 6. Project back to embedding dimension
+        return self.out_proj(context)
+```
+
+</details>
+
+### 多头注意力（MHA） {#mha-zh}
+
+同一篇论文还提出了多头注意力：用不同的、可学习的线性投影把 query、key、value 各投影 $$h$$ 次，并行地做注意力，再把结果拼接起来。
+
+$$
+\begin{align*}
+\text{MultiHead}(Q, K, V) &= \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O \\
+\text{where}\quad \text{head}_i &= \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)
+\end{align*}
+$$
+
+这样做有什么好处？论文的原话是：
+
+> Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
+
+也就是说，多个头可以同时关注不同位置、不同表示子空间的信息，而单头的平均会抹掉这些差别。
+
+代价出现在推理阶段。为了不重复计算历史 token，模型要缓存每一层、每个头的 key 和 value，并且每解码一步都要从内存里读取这份 KV cache。接下来的三个变体都是在缩小它。
+
+### 多查询注意力（MQA） {#mqa-zh}
+
+2019 年，[Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/abs/1911.02150) 提出让所有 query 头共享同一组 key 和 value。要读取的 KV 少了很多，增量解码也就快了很多。公式里唯一的变化是 $$W^K$$ 和 $$W^V$$ 不再有头的下标 $$i$$：
+
+$$
+\begin{align*}
+\text{MultiQuery}(Q, K, V) &= \text{Concat}(\text{head}_1, \ldots, \text{head}_h)W^O \\
+\text{where}\quad \text{head}_i &= \text{Attention}(QW_i^Q, KW^K, VW^V)
+\end{align*}
+$$
+
+不过加速不是免费的：模型质量可能会下降。
+
+### 分组查询注意力（GQA） {#gqa-zh}
+
+2023 年，Google Research 的团队提出了[分组查询注意力](https://arxiv.org/abs/2305.13245)，它是 MHA 和 MQA 之间的插值：**每一小组 query 头共用一个 key 头和一个 value 头**。它的速度接近 MQA，质量接近 MHA。
+
+<div class="figure" markdown="0">
+<div class="fig-grid">
+<div>{% include attention/heads.html kv=8 title="MHA：8 个 query 头，8 个 KV 头" %}<p><strong>MHA</strong><br>每个 query 头一份 KV</p></div>
+<div>{% include attention/heads.html kv=4 title="GQA：8 个 query 头，4 个 KV 头" %}<p><strong>GQA</strong><br>每组一份 KV</p></div>
+<div>{% include attention/heads.html kv=1 title="MQA：8 个 query 头，1 个 KV 头" %}<p><strong>MQA</strong><br>所有头共用一份 KV</p></div>
+</div>
+<p class="fig-caption"><span class="key amber"></span> value &nbsp; <span class="key green"></span> key &nbsp; <span class="key accent"></span> query。根据 <a href="https://arxiv.org/abs/2305.13245">GQA 论文</a>图 2 重绘。</p>
+</div>
+
+GQA 在近期的大模型里非常流行，例如 Llama 4、Gemma 4、gpt-oss、MiniMax M2、Mistral Medium 3.5、MiMo、Inkling、Nemotron 3 和 Qwen3.8。
+
+### 多头潜在注意力（MLA） {#mla-zh}
+
+MLA 在 2024 年随 [DeepSeek-V2](https://arxiv.org/abs/2405.04434) 一起发布，是这个模型最重要的架构创新之一。它不共享 KV 头，而是压缩 KV：用一个降维矩阵把 key 和 value 映射成每个 token 一个的小潜在向量，只缓存这个向量。
+
+推理时，可以用升维矩阵 $$W^{UK}$$ 和 $$W^{UV}$$ 把它还原。更妙的是，矩阵乘法满足结合律，所以 $$W^{UK}$$ 可以并入 $$W^Q$$，$$W^{UV}$$ 可以并入 $$W^O$$，完整的 key 和 value 根本不需要算出来。
+
+这里有一个麻烦：旋转位置编码（RoPE）会在 $$W^Q$$ 和 $$W^{UK}$$ 之间插入一个和位置有关的矩阵，让上面的合并失效。所以 MLA 用一个单独的、维度为 $$d_h^R$$ 的小 key 来携带位置信息，它也需要缓存。
+
+### 各自缓存了什么 {#kv-cache-zh}
+
+假设模型有 $$l$$ 层、$$n_h$$ 个维度为 $$d_h$$ 的 query 头、$$n_g$$ 个 KV 组，MLA 的潜在维度是 $$d_c$$，那么每个 token 的 KV cache 是：
+
+| 机制 | 存什么 | 每个 token 的 KV cache |
+|---|---|---|
+| MHA | 每个头一份 KV | $$2 n_h d_h l$$ |
+| GQA | 每组一份 KV | $$2 n_g d_h l$$ |
+| MQA | 所有头共用一份 KV | $$2 d_h l$$ |
+| MLA | 一个潜在向量 + RoPE key | $$(d_c + d_h^R)\, l$$ |
+
+按 DeepSeek-V2 的参数，MLA 的缓存大约相当于只有 2.25 组的 GQA。
+
+## 2. 稀疏注意力 {#sparse-attention-zh}
+
+到目前为止，这些机制省的都是内存和带宽。每个 query 仍然要关注之前所有的 KV，所以计算量还是随序列长度平方增长。随着上下文越来越长，人们开始问：之前的所有 token 真的都需要吗？
+
+稀疏注意力的回答是：不需要。每个 query 只关注“重要”的 token，各个变体的区别在于用什么启发式规则来找它们。
+
+### Sparse Transformer：Strided 和 Fixed {#sparse-transformer-zh}
+
+2019 年，OpenAI 的 [Sparse Transformer](https://arxiv.org/abs/1904.10509) 让每个输出位置只根据一部分输入位置来计算，把复杂度从 $$O(N^2)$$ 降到 $$O(N\sqrt{N})$$。
+
+它的动机之一是一个有意思的发现：在图像上训练使用全注意力的深层 Transformer 时，很多层自己就学出了[可解释的、有结构的稀疏模式](https://openai.com/index/sparse-transformer/)。
+
+<div class="figure" markdown="0">
+<div class="fig-grid two">
+<div><img loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/7dc6e0e0-5197-4367-5713f976464c/e15cefbeac6813d388bd32830e3abef2/gif2_rowcol_lay19-head0.gif" alt="第 19 层某个头学到的注意力模式动画"><p>第 19 层</p></div>
+<div><img loading="lazy" src="https://images.ctfassets.net/kftzwdyauwt9/7dc6e0e0-5197-4367-0db922348351/9a426965ff802c351f12ce83b2c8cc74/gif2_rowcol_lay20-head1.gif" alt="第 20 层某个头学到的注意力模式动画"><p>第 20 层</p></div>
+</div>
+<p class="fig-caption">一个 128 层模型在 CIFAR-10 上学到的注意力模式。来源：<a href="https://openai.com/index/sparse-transformer/">OpenAI</a>。</p>
+</div>
+
+论文还提出可以让不同的注意力头分工，从而组合不同的模式。文中探索了两种由两个头分工的方案：
+
+- **Strided（跨步）**，适合图像这类有规则结构的数据：
+  1. 一个头关注前 $$l$$ 个位置，也就是滑动窗口。
+  2. 另一个头每隔 $$l$$ 个位置关注一个。
+- **Fixed（固定）**，适合文本：
+  1. 一个头关注同一个大小为 $$l$$ 的块里、自己之前的位置。
+  2. 另一个头关注之前每个块末尾的位置。
+
+<div class="figure" markdown="0">
+<div class="fig-grid">
+<div>{% include attention/matrix.html kind="full" title="全注意力矩阵" %}<p><strong>Full</strong></p></div>
+<div>{% include attention/matrix.html kind="strided" title="Strided 稀疏注意力矩阵" %}<p><strong>Strided</strong></p></div>
+<div>{% include attention/matrix.html kind="fixed" title="Fixed 稀疏注意力矩阵" %}<p><strong>Fixed</strong></p></div>
+</div>
+<p class="fig-caption">每一行是一个 query，每一列是它能关注的 token，<em>l</em> = 4。<span class="key accent"></span> 第一个头 &nbsp; <span class="key green"></span> 第二个头。根据 <a href="https://arxiv.org/abs/1904.10509">Sparse Transformer 论文</a>图 3 重绘。</p>
+</div>
+
+### 滑动窗口注意力（SWA） {#sliding-window-zh}
+
+滑动窗口注意力假设最近的 $$w$$ 个 token 最重要。每个 query 只关注固定数量的 token，复杂度降到 $$O(N \cdot w)$$，与序列长度成线性关系。
+
+缺点是每个 token 只能看到局部上下文。常见的补救办法有两个：
+
+- **带空洞的滑动窗口（dilated）：** 在窗口里留出大小为 $$d$$ 的间隔，用同样的代价看得更远。
+- **全局注意力（global）：** 让少数特殊 token 关注所有 token，也让所有 token 关注它们。
+
+<div class="figure" markdown="0">
+<div class="fig-grid">
+<div>{% include attention/matrix.html kind="sliding" title="滑动窗口注意力矩阵" %}<p><strong>滑动窗口</strong></p></div>
+<div>{% include attention/matrix.html kind="dilated" title="带空洞的滑动窗口注意力矩阵" %}<p><strong>带空洞</strong></p></div>
+<div>{% include attention/matrix.html kind="global" title="滑动窗口加全局 token 的注意力矩阵" %}<p><strong>窗口 + 全局</strong></p></div>
+</div>
+<p class="fig-caption"><span class="key accent"></span> 窗口 &nbsp; <span class="key green"></span> 全局 token。图中是因果注意力，token 只能往前看。</p>
+</div>
+
+### Longformer：组合起来 {#longformer-zh}
+
+2020 年，[Longformer](https://arxiv.org/abs/2004.05150) 把滑动窗口、带空洞的滑动窗口和全局注意力放进了同一个模型。
+
+除了让不同的头分工，它还让不同的层使用不同的配置。在它的语言模型里，低层用小窗口、不带空洞；高层用更大的窗口，并在两个头上加一点空洞。在不同层混用不同的注意力如今已经是常见做法，例如 gpt-oss 和 Gemma 4 都同时使用滑动窗口层和全局层。
+
+## 3. 线性注意力 {#linear-attention-zh}
+
+<p class="sidenote">待补充。这是全景图里的第三个分支。</p>
+
+## 参考文献 {#references-zh}
+
+1. [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017)
+2. [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509) (2019)
+3. [Fast Transformer Decoding: One Write-Head is All You Need](https://arxiv.org/abs/1911.02150) (2019)
+4. [Longformer: The Long-Document Transformer](https://arxiv.org/abs/2004.05150) (2020)
+5. [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245) (2023)
+6. [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/abs/2405.04434) (2024)
+
+</div>

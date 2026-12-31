@@ -1,0 +1,20 @@
+{%- comment -%}
+  8 个 query head 和 kv 个 KV head 的对应关系。用法：include attention/heads.html kv=8|4|1 title="…"
+{%- endcomment -%}
+{%- assign per = 8 | divided_by: include.kv -%}
+<svg class="diagram" viewBox="0 0 208 172" role="img" aria-label="{{ include.title }}">
+  <title>{{ include.title }}</title>
+  {%- for q in (0..7) -%}
+    {%- assign g = q | divided_by: per -%}
+    {%- assign qx = q | times: 26 | plus: 13 -%}
+    {%- assign gx = g | times: per | times: 26 -%}{%- assign half = per | times: 13 -%}{%- assign gx = gx | plus: half %}
+  <path class="d-line dashed" d="M{{ gx }},94 L{{ qx }},126"/>
+  <rect class="d-box accent" x="{{ qx | minus: 8 }}" y="126" width="16" height="42" rx="4"/>
+  {%- endfor -%}
+  {%- assign last = include.kv | minus: 1 -%}
+  {%- for g in (0..last) -%}
+    {%- assign gx = g | times: per | times: 26 -%}{%- assign half = per | times: 13 -%}{%- assign gx = gx | plus: half %}
+  <rect class="d-box amber" x="{{ gx | minus: 8 }}" y="4" width="16" height="42" rx="4"/>
+  <rect class="d-box green" x="{{ gx | minus: 8 }}" y="52" width="16" height="42" rx="4"/>
+  {%- endfor %}
+</svg>
