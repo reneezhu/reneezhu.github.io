@@ -1,0 +1,24 @@
+{%- comment -%}
+  把 MHA / MQA / GQA / MLA 的前 n 个并排画出来，每节多一个。
+  用法：include attention/heads-row.html n=1..4 lang="en|zh" cache=true caption="…"（cache、caption 可省略）
+{%- endcomment -%}
+{%- assign kinds = "mha,mqa,gqa,mla" | split: "," -%}
+{%- assign names = "MHA,MQA,GQA,MLA" | split: "," -%}
+{%- if include.lang == "zh" -%}
+  {%- assign legend = "value,key,query,潜在向量" | split: "," -%}
+  {%- if include.cache -%}{%- assign notes = "每个头的 K 和 V|一份 K 和 V|每组的 K 和 V|潜在向量 + RoPE key" | split: "|" -%}
+  {%- else -%}{%- assign notes = "每个 query 头一份 KV|所有头共用一份 KV|每组一份 KV|KV 由一个潜在向量还原" | split: "|" -%}{%- endif -%}
+{%- else -%}
+  {%- assign legend = "values,keys,queries,latent vector" | split: "," -%}
+  {%- if include.cache -%}{%- assign notes = "K and V for every head|one K and V|K and V per group|latent vector + RoPE key" | split: "|" -%}
+  {%- else -%}{%- assign notes = "one KV head per query head|one KV head for all|one KV head per group|KV restored from one latent" | split: "|" -%}{%- endif -%}
+{%- endif -%}
+{%- assign end = include.n | minus: 1 -%}
+<div class="figure" markdown="0">
+<div class="fig-grid heads n{{ include.n }}">
+{%- for i in (0..end) %}
+<div>{% assign k = kinds[i] %}{% assign t = names[i] | append: ": " | append: notes[i] %}{% include attention/heads.html kind=k cache=include.cache title=t %}<p><strong>{{ names[i] }}</strong><br>{{ notes[i] }}</p></div>
+{%- endfor %}
+</div>
+<p class="fig-caption"><span class="key amber"></span> {{ legend[0] }} &nbsp; <span class="key green"></span> {{ legend[1] }} &nbsp; <span class="key accent"></span> {{ legend[2] }}{% if include.n == 4 %} &nbsp; <span class="key purple"></span> {{ legend[3] }}{% endif %}{% if include.caption %}<br>{{ include.caption }}{% endif %}</p>
+</div>

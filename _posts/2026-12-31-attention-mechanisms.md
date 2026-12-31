@@ -98,6 +98,8 @@ Why bother? In the paper's words:
 
 > Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.
 
+{% include attention/heads-row.html n=1 lang="en" %}
+
 The cost shows up at inference. To avoid recomputing past tokens, the model caches their keys and values for every head in every layer, and it has to load that KV cache from memory at each decoding step. The next three variants all shrink this cache.
 
 ### Multi-query attention (MQA) {#mqa}
@@ -111,20 +113,15 @@ $$
 \end{align*}
 $$
 
+{% include attention/heads-row.html n=2 lang="en" %}
+
 The speedup isn't free, though: model quality can degrade.
 
 ### Grouped-query attention (GQA) {#gqa}
 
 In 2023, a Google Research team proposed [grouped-query attention](https://arxiv.org/abs/2305.13245), an interpolation between MHA and MQA with **a single key and value head per subgroup of query heads**. It gets close to the speed of MQA with quality close to MHA.
 
-<div class="figure" markdown="0">
-<div class="fig-grid">
-<div>{% include attention/heads.html kv=8 title="Multi-head: 8 query heads, 8 key-value heads" %}<p><strong>MHA</strong><br>one KV head per query head</p></div>
-<div>{% include attention/heads.html kv=4 title="Grouped-query: 8 query heads, 4 key-value heads" %}<p><strong>GQA</strong><br>one KV head per group</p></div>
-<div>{% include attention/heads.html kv=1 title="Multi-query: 8 query heads, 1 key-value head" %}<p><strong>MQA</strong><br>one KV head for all</p></div>
-</div>
-<p class="fig-caption"><span class="key amber"></span> values &nbsp; <span class="key green"></span> keys &nbsp; <span class="key accent"></span> queries. Redrawn from Figure 2 of the <a href="https://arxiv.org/abs/2305.13245">GQA paper</a>.</p>
-</div>
+{% include attention/heads-row.html n=3 lang="en" caption='Based on Figure 2 of the <a href="https://arxiv.org/abs/2305.13245">GQA paper</a>.' %}
 
 GQA has become very popular among recent LLMs, including Llama 4, Gemma 4, gpt-oss, MiniMax M2, Mistral Medium 3.5, MiMo, Inkling, Nemotron 3 and Qwen3.8.
 
@@ -136,15 +133,21 @@ At inference, the latent vector can be restored with the up-projection matrices 
 
 There is one catch. Rotary position embeddings (RoPE) would put a position-dependent matrix between $$W^Q$$ and $$W^{UK}$$ and block that trick, so MLA carries position in a small separate key of dimension $$d_h^R$$, which is cached too.
 
+{% include attention/heads-row.html n=4 lang="en" caption='For MLA, the dashed keys and values are restored from the latent vector, and the small key beside it is the RoPE key.' %}
+
 ### What each one caches {#kv-cache}
 
-Here is the KV cache per token for a model with $$l$$ layers, $$n_h$$ query heads of dimension $$d_h$$, $$n_g$$ KV groups, and an MLA latent dimension of $$d_c$$:
+In the figure below, the filled boxes are what each mechanism has to keep in the cache for every past token.
+
+{% include attention/heads-row.html n=4 lang="en" cache=true caption='Filled means cached; faint outlines are not stored. Based on Figure 3 of the <a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2 paper</a>.' %}
+
+The table gives the size per token for a model with $$l$$ layers, $$n_h$$ query heads of dimension $$d_h$$, $$n_g$$ KV groups, and an MLA latent dimension of $$d_c$$:
 
 | Mechanism | What is stored | KV cache per token |
 |---|---|---|
 | MHA | one KV per head | $$2 n_h d_h l$$ |
-| GQA | one KV per group | $$2 n_g d_h l$$ |
 | MQA | one KV for all heads | $$2 d_h l$$ |
+| GQA | one KV per group | $$2 n_g d_h l$$ |
 | MLA | one latent vector + RoPE key | $$(d_c + d_h^R)\, l$$ |
 
 With DeepSeek-V2's settings, the MLA cache is about the size of GQA with only 2.25 groups.
@@ -318,6 +321,8 @@ $$
 
 也就是说，多个头可以同时关注不同位置、不同表示子空间的信息，而单头的平均会抹掉这些差别。
 
+{% include attention/heads-row.html n=1 lang="zh" %}
+
 代价出现在推理阶段。为了不重复计算历史 token，模型要缓存每一层、每个头的 key 和 value，并且每解码一步都要从内存里读取这份 KV cache。接下来的三个变体都是在缩小它。
 
 ### 多查询注意力（MQA） {#mqa-zh}
@@ -331,20 +336,15 @@ $$
 \end{align*}
 $$
 
+{% include attention/heads-row.html n=2 lang="zh" %}
+
 不过加速不是免费的：模型质量可能会下降。
 
 ### 分组查询注意力（GQA） {#gqa-zh}
 
 2023 年，Google Research 的团队提出了[分组查询注意力](https://arxiv.org/abs/2305.13245)，它是 MHA 和 MQA 之间的插值：**每一小组 query 头共用一个 key 头和一个 value 头**。它的速度接近 MQA，质量接近 MHA。
 
-<div class="figure" markdown="0">
-<div class="fig-grid">
-<div>{% include attention/heads.html kv=8 title="MHA：8 个 query 头，8 个 KV 头" %}<p><strong>MHA</strong><br>每个 query 头一份 KV</p></div>
-<div>{% include attention/heads.html kv=4 title="GQA：8 个 query 头，4 个 KV 头" %}<p><strong>GQA</strong><br>每组一份 KV</p></div>
-<div>{% include attention/heads.html kv=1 title="MQA：8 个 query 头，1 个 KV 头" %}<p><strong>MQA</strong><br>所有头共用一份 KV</p></div>
-</div>
-<p class="fig-caption"><span class="key amber"></span> value &nbsp; <span class="key green"></span> key &nbsp; <span class="key accent"></span> query。根据 <a href="https://arxiv.org/abs/2305.13245">GQA 论文</a>图 2 重绘。</p>
-</div>
+{% include attention/heads-row.html n=3 lang="zh" caption='参考 <a href="https://arxiv.org/abs/2305.13245">GQA 论文</a>图 2。' %}
 
 GQA 在近期的大模型里非常流行，例如 Llama 4、Gemma 4、gpt-oss、MiniMax M2、Mistral Medium 3.5、MiMo、Inkling、Nemotron 3 和 Qwen3.8。
 
@@ -356,15 +356,21 @@ MLA 在 2024 年随 [DeepSeek-V2](https://arxiv.org/abs/2405.04434) 一起发布
 
 这里有一个麻烦：旋转位置编码（RoPE）会在 $$W^Q$$ 和 $$W^{UK}$$ 之间插入一个和位置有关的矩阵，让上面的合并失效。所以 MLA 用一个单独的、维度为 $$d_h^R$$ 的小 key 来携带位置信息，它也需要缓存。
 
+{% include attention/heads-row.html n=4 lang="zh" caption='MLA 中虚线的 key 和 value 由潜在向量还原，旁边的小 key 是 RoPE key。' %}
+
 ### 各自缓存了什么 {#kv-cache-zh}
+
+下图中，填实的方块是每种机制要为每个历史 token 缓存的内容。
+
+{% include attention/heads-row.html n=4 lang="zh" cache=true caption='填实表示需要缓存，淡轮廓表示不存储。参考 <a href="https://arxiv.org/abs/2405.04434">DeepSeek-V2 论文</a>图 3。' %}
 
 假设模型有 $$l$$ 层、$$n_h$$ 个维度为 $$d_h$$ 的 query 头、$$n_g$$ 个 KV 组，MLA 的潜在维度是 $$d_c$$，那么每个 token 的 KV cache 是：
 
 | 机制 | 存什么 | 每个 token 的 KV cache |
 |---|---|---|
 | MHA | 每个头一份 KV | $$2 n_h d_h l$$ |
-| GQA | 每组一份 KV | $$2 n_g d_h l$$ |
 | MQA | 所有头共用一份 KV | $$2 d_h l$$ |
+| GQA | 每组一份 KV | $$2 n_g d_h l$$ |
 | MLA | 一个潜在向量 + RoPE key | $$(d_c + d_h^R)\, l$$ |
 
 按 DeepSeek-V2 的参数，MLA 的缓存大约相当于只有 2.25 组的 GQA。
