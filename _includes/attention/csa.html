@@ -1,0 +1,65 @@
+{%- comment -%}
+  CSA：先把每 m 个 token 的 KV 压成一个条目，再用 DSA 选 top-k，并拼上最近的未压缩窗口。
+  用法：include attention/csa.html lang="en|zh"
+{%- endcomment -%}
+{%- assign zh = false -%}{%- if include.lang == "zh" -%}{%- assign zh = true -%}{%- endif -%}
+{%- assign id = "csa-" | append: include.lang -%}
+<svg class="diagram flow" viewBox="0 0 400 376" role="img" aria-label="{% if zh %}压缩稀疏注意力：KV 按块压缩，DSA 索引器选出 top-k，再加上最近的未压缩窗口{% else %}Compressed Sparse Attention: KV entries are compressed in blocks, the DSA indexer picks the top-k, and a recent uncompressed window is added{% endif %}">
+  <title>{% if zh %}压缩稀疏注意力：KV 按块压缩，DSA 索引器选出 top-k，再加上最近的未压缩窗口{% else %}Compressed Sparse Attention: KV entries are compressed in blocks, the DSA indexer picks the top-k, and a recent uncompressed window is added{% endif %}</title>
+  {% include diagram-markers.html id=id %}
+  <text class="d-small" x="14" y="14" text-anchor="start">{% if zh %}历史 token，每 m = 4 个一块{% else %}past tokens, in blocks of m = 4{% endif %}</text>
+  <text class="d-small" x="358" y="16" text-anchor="middle">h<tspan dy="3.5" font-size="9">t</tspan></text>
+  <rect class="d-box" x="14" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="34" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="54" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="74" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="94" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="114" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="134" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="154" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="174" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="194" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="214" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box" x="234" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box amber" x="254" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box amber" x="274" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box amber" x="294" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box amber" x="314" y="22" width="16" height="22" rx="4"/>
+  <rect class="d-box accent" x="347" y="22" width="22" height="22" rx="4"/>
+  <path class="d-line" d="M14,50 V54 H90 V50"/>
+  <path class="d-line" d="M52,54 V76" marker-end="url(#{{ id }}-arrow)"/>
+  <rect class="d-box purple" x="14" y="78" width="76" height="22" rx="4"/>
+  <path class="d-line" d="M94,50 V54 H170 V50"/>
+  <path class="d-line" d="M132,54 V76" marker-end="url(#{{ id }}-arrow)"/>
+  <rect class="d-box purple" x="94" y="78" width="76" height="22" rx="4"/>
+  <path class="d-line" d="M174,50 V54 H250 V50"/>
+  <path class="d-line" d="M212,54 V76" marker-end="url(#{{ id }}-arrow)"/>
+  <rect class="d-box purple" x="174" y="78" width="76" height="22" rx="4"/>
+  <path class="d-line" d="M254,50 V54 H330 V50"/>
+  <path class="d-line" d="M292,54 V76" marker-end="url(#{{ id }}-arrow)"/>
+  <rect class="d-box purple" x="254" y="78" width="76" height="22" rx="4"/>
+  <text class="d-small" x="14" y="116" text-anchor="start">{% if zh %}每块压缩成一个 KV 条目{% else %}one compressed KV entry per block{% endif %}</text>
+  <path class="d-line" d="M172,122 V138" marker-end="url(#{{ id }}-arrow)"/>
+  <rect class="d-box green" x="8" y="140" width="330" height="72" rx="8"/>
+  <text class="d-label" x="18" y="158" text-anchor="start">{% if zh %}DSA 索引器{% else %}DSA indexer{% endif %}</text>
+  <text class="d-small" x="328" y="158" text-anchor="end">{% if zh %}分数 {% else %}score {% endif %}I<tspan dy="3.5" font-size="9">t,s</tspan></text>
+  <rect class="d-green" x="14" y="178" width="76" height="26" rx="2"/>
+  <rect class="d-green" x="94" y="197" width="76" height="7" rx="2" opacity=".35"/>
+  <rect class="d-green" x="174" y="174" width="76" height="30" rx="2"/>
+  <rect class="d-green" x="254" y="192" width="76" height="12" rx="2" opacity=".35"/>
+  <path class="d-line green" d="M172,212 V234" marker-end="url(#{{ id }}-arrow-green)"/>
+  <text class="d-small" x="180" y="227" text-anchor="start">{% if zh %}保留 top-k（图中 k = 2）{% else %}keep the top-k (here k = 2){% endif %}</text>
+  <rect class="d-purple" x="14" y="236" width="76" height="22" rx="4"/>
+  <path class="d-line purple" d="M52,258 V288" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <rect class="d-box purple" x="94" y="236" width="76" height="22" rx="4" opacity=".45" stroke-dasharray="3 3"/>
+  <rect class="d-purple" x="174" y="236" width="76" height="22" rx="4"/>
+  <path class="d-line purple" d="M212,258 V288" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <rect class="d-box purple" x="254" y="236" width="76" height="22" rx="4" opacity=".45" stroke-dasharray="3 3"/>
+  <path class="d-line accent" d="M358,44 V288" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line accent" d="M358,176 H340" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line amber" d="M254,20 V2 H390 V288" marker-end="url(#{{ id }}-arrow-amber)"/>
+  <rect class="d-box accent" x="8" y="290" width="388" height="40" rx="8"/>
+  <text class="d-label" x="202" y="315" text-anchor="middle">{% if zh %}共享 KV 的多查询注意力{% else %}Shared-KV multi-query attention{% endif %}</text>
+  <path class="d-line" d="M202,330 V352" marker-end="url(#{{ id }}-arrow)"/>
+  <text class="d-small" x="202" y="368" text-anchor="middle">{% if zh %}输出 {% else %}output {% endif %}u<tspan dy="3.5" font-size="9">t</tspan></text>
+</svg>
