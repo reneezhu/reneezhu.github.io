@@ -351,7 +351,17 @@ svg.diagram .d-purple { fill: var(--purple); }
 /* 正文里的图 */
 .figure { margin: 1.6em 0; }
 .figure svg.diagram { margin: 0; }
-.figure svg.diagram.flow { max-width: 500px; margin: 0 auto; }
+/* 结构图：内容多、字小，窄屏上保持可读宽度并横向滚动 */
+.fig-scroll { overflow-x: auto; }
+.fig-scroll svg.diagram.arch { min-width: 700px; }
+svg.diagram.arch text { font-size: 19px; }
+svg.diagram.arch.csa text { font-size: 17.5px; }
+svg.diagram.arch .d-small { font-size: 16px; }
+svg.diagram.arch .it { font-style: italic; }
+svg.diagram.arch .b { font-weight: 600; }
+svg.diagram.arch tspan.s { font-size: 13px; }
+svg.diagram.arch .d-box, svg.diagram.arch .d-line { stroke-width: 2; }
+svg.diagram.arch .d-box:not(.accent):not(.green):not(.amber):not(.purple) { stroke: var(--muted); }
 .fig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .fig-grid.two { grid-template-columns: repeat(2, 1fr); }
 .fig-grid.heads { justify-content: center; row-gap: 0; }

@@ -218,11 +218,11 @@ Mixing attention types across layers, often called hybrid attention, has since b
 
 ### DeepSeek Sparse Attention (DSA) {#dsa}
 
-In September 2025, DeepSeek introduced DSA with [DeepSeek-V3.2-Exp](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf). Instead of relying on a fixed pattern to decide which tokens matter, it adds a small **lightning indexer** that picks the top-k past tokens for each query.
+DeepSeek first released DSA in September 2025 with the experimental [DeepSeek-V3.2-Exp](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf), then described it in full in the [DeepSeek-V3.2 paper](https://arxiv.org/abs/2512.02556) that December. Instead of relying on a fixed pattern to decide which tokens matter, it adds a small **lightning indexer** that picks the top-k past tokens for each query.
 
 <div class="figure" markdown="0">
 {% include attention/dsa.html lang="en" %}
-<p class="fig-caption">The indexer scores every past token, but attention only runs on the k best. Simplified from Figure 1 of the <a href="https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf">DeepSeek-V3.2-Exp paper</a>.</p>
+<p class="fig-caption">DSA on top of MLA, read from bottom to top. Green is what DSA adds; the rest is MLA, with the query side in orange and the cached KV side in purple. Redrawn from Figure 2 of the <a href="https://arxiv.org/abs/2512.02556">DeepSeek-V3.2 paper</a>.</p>
 </div>
 
 The indexer works like a tiny MQA that stops at the scores: it has $$H^I$$ query heads and one shared key. The queries $$q_{t,j}^I$$ come from MLA's compressed query $$c_t^Q$$ through a projection $$W^{IUQ}$$, the key $$k_s^I$$ comes from the hidden state $$h_s$$ of each past token through $$W^{IK}$$, and each head gets a weight $$w_{t,j}^I$$ predicted from $$h_t$$. ReLU takes the place of softmax, and the score between query token $$t$$ and past token $$s$$ is the weighted sum over heads:
@@ -237,7 +237,7 @@ $$
 u_t = \text{Attn}\left(h_t,\ \{c_s \mid I_{t,s} \in \text{Top-k}(I_{t,:})\}\right)
 $$
 
-DSA reduces the main attention from $$O(N^2)$$ to $$O(Nk)$$, where $$k \ll N$$ (V3.2-Exp uses $$k = 2048$$). The indexer itself is still $$O(N^2)$$, but it needs far less computation than full MLA.
+DSA reduces the main attention from $$O(N^2)$$ to $$O(Nk)$$, where $$k \ll N$$ (V3.2 uses $$k = 2048$$). The indexer itself is still $$O(N^2)$$, but it needs far less computation than full MLA.
 
 The model also didn't have to be retrained from scratch. DeepSeek continued pre-training from V3.1-Terminus in two stages: first they froze the model and trained only the indexer to match the full attention scores, then they turned on top-k selection and trained all the parameters to adapt to the sparse pattern.
 
@@ -251,7 +251,7 @@ In 2026, [DeepSeek-V4](https://arxiv.org/abs/2606.19348) added KV compression in
 
 <div class="figure" markdown="0">
 {% include attention/csa.html lang="en" %}
-<p class="fig-caption">Purple entries are compressed; the yellow tokens are the recent window, whose entries are also passed on uncompressed. Simplified from Figure 3 of the <a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4 paper</a>.</p>
+<p class="fig-caption">Read from bottom to top. Yellow is uncompressed, purple is compressed, green is the indexer and orange is the query side. Redrawn from Figure 3 of the <a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4 paper</a>.</p>
 </div>
 
 Compression is a learned weighted average. Each token gets two candidate entries, $$C_j^a$$ and $$C_j^b$$, and block $$i$$ combines the first kind from its own $$m$$ tokens with the second kind from the previous $$m$$, so neighboring blocks overlap. The weights $$S^a$$ and $$S^b$$ come from one softmax over all $$2m$$ rows:
@@ -281,7 +281,8 @@ There are no separate keys and values here: each entry serves as both key and va
 5. [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245) (2023)
 6. [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/abs/2405.04434) (2024)
 7. [DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf) (2025)
-8. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) (2026)
+8. [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/abs/2512.02556) (2025)
+9. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) (2026)
 
 </div>
 <div lang="zh" markdown="1">
@@ -497,11 +498,11 @@ MLA 在 2024 年随 [DeepSeek-V2](https://arxiv.org/abs/2405.04434) 一起发布
 
 ### DeepSeek 稀疏注意力（DSA） {#dsa-zh}
 
-2025 年 9 月，DeepSeek 在 [DeepSeek-V3.2-Exp](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf) 中提出了 DSA。它不再用固定模式决定哪些 token 重要，而是加入一个很小的**索引器（lightning indexer）**，为每个 query 挑出 top-k 个历史 token。
+2025 年 9 月，DeepSeek 先在实验版 [DeepSeek-V3.2-Exp](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf) 中发布了 DSA，同年 12 月又在正式的 [DeepSeek-V3.2 论文](https://arxiv.org/abs/2512.02556)里完整介绍了它。它不再用固定模式决定哪些 token 重要，而是加入一个很小的**索引器（lightning indexer）**，为每个 query 挑出 top-k 个历史 token。
 
 <div class="figure" markdown="0">
 {% include attention/dsa.html lang="zh" %}
-<p class="fig-caption">索引器给每个历史 token 打分，但只对分数最高的 k 个做注意力。根据 <a href="https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf">DeepSeek-V3.2-Exp 论文</a>图 1 简化。</p>
+<p class="fig-caption">建立在 MLA 上的 DSA，从下往上看。绿色是 DSA 新增的部分，其余是 MLA：橙色是 query 一侧，紫色是需要缓存的 KV 一侧。重绘自 <a href="https://arxiv.org/abs/2512.02556">DeepSeek-V3.2 论文</a>图 2。</p>
 </div>
 
 索引器就像一个只算分数的小型 MQA：有 $$H^I$$ 个 query 头和一个共享的 key。$$q_{t,j}^I$$ 由 MLA 压缩后的 query $$c_t^Q$$ 经 $$W^{IUQ}$$ 投影得到，$$k_s^I$$ 由历史 token 的隐藏状态 $$h_s$$ 经 $$W^{IK}$$ 投影得到，每个头的权重 $$w_{t,j}^I$$ 则由 $$h_t$$ 预测。这里用 ReLU 代替了 softmax，query token $$t$$ 和历史 token $$s$$ 之间的分数是各个头的加权和：
@@ -516,7 +517,7 @@ $$
 u_t = \text{Attn}\left(h_t,\ \{c_s \mid I_{t,s} \in \text{Top-k}(I_{t,:})\}\right)
 $$
 
-DSA 把主注意力的复杂度从 $$O(N^2)$$ 降到 $$O(Nk)$$，其中 $$k \ll N$$（V3.2-Exp 取 $$k = 2048$$）。索引器本身仍是 $$O(N^2)$$，但计算量远小于完整的 MLA。
+DSA 把主注意力的复杂度从 $$O(N^2)$$ 降到 $$O(Nk)$$，其中 $$k \ll N$$（V3.2 取 $$k = 2048$$）。索引器本身仍是 $$O(N^2)$$，但计算量远小于完整的 MLA。
 
 模型也不需要从头训练。DeepSeek 从 V3.1-Terminus 出发继续预训练，分两个阶段：先冻结模型，只训练索引器去拟合完整注意力的分数；再打开 top-k 选择，训练全部参数来适应稀疏模式。
 
@@ -530,7 +531,7 @@ DSA 把主注意力的复杂度从 $$O(N^2)$$ 降到 $$O(Nk)$$，其中 $$k \ll 
 
 <div class="figure" markdown="0">
 {% include attention/csa.html lang="zh" %}
-<p class="fig-caption">紫色是压缩后的条目；黄色 token 是最近的窗口，它们的未压缩条目也会直接参与注意力。根据 <a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4 论文</a>图 3 简化。</p>
+<p class="fig-caption">从下往上看：黄色是未压缩的部分，紫色是压缩后的部分，绿色是索引器，橙色是 query 一侧。根据 <a href="https://arxiv.org/abs/2606.19348">DeepSeek-V4 论文</a>图 3 重绘。</p>
 </div>
 
 压缩是一个可学习的加权平均。每个 token 有两个候选条目 $$C_j^a$$ 和 $$C_j^b$$，第 $$i$$ 块把自己 $$m$$ 个 token 的第一种条目和前一块 $$m$$ 个 token 的第二种条目合在一起，所以相邻的块有重叠。权重 $$S^a$$ 和 $$S^b$$ 来自对这 $$2m$$ 行一起做的 softmax：
@@ -560,6 +561,7 @@ $$
 5. [GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints](https://arxiv.org/abs/2305.13245) (2023)
 6. [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/abs/2405.04434) (2024)
 7. [DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf) (2025)
-8. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) (2026)
+8. [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/abs/2512.02556) (2025)
+9. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) (2026)
 
 </div>
