@@ -356,6 +356,8 @@ svg.diagram .d-purple { fill: var(--purple); }
 .fig-scroll svg.diagram.arch { min-width: 700px; }
 svg.diagram.arch text { font-size: 19px; }
 svg.diagram.arch.csa text { font-size: 17.5px; }
+svg.diagram.arch.msa text { font-size: 17px; }
+svg.diagram.arch.msa .d-small, svg.diagram.arch.msa .tight { font-size: 15px; }
 svg.diagram.arch .d-small { font-size: 16px; }
 svg.diagram.arch .it { font-style: italic; }
 svg.diagram.arch .b { font-weight: 600; }

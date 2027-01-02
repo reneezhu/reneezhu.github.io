@@ -1,0 +1,347 @@
+{%- comment -%}
+  MSA 的完整结构：MiniMax Sparse Attention 论文图 1 的重绘。左边是索引分支和主分支，右边是两个 query 组各自的注意力掩码。
+  用法：include attention/msa.html lang="en|zh"；窄屏上图可以横向滚动。
+{%- endcomment -%}
+{%- assign zh = false -%}{%- if include.lang == "zh" -%}{%- assign zh = true -%}{%- endif -%}
+{%- assign id = "msa-" | append: include.lang -%}
+<div class="fig-scroll" tabindex="0" role="group" aria-label="{% if zh %}MiniMax 稀疏注意力的完整结构：索引分支、主分支，以及两个 query 组的注意力掩码{% else %}Full architecture of MiniMax Sparse Attention: the index branch, the main branch, and the attention masks of two query groups{% endif %}">
+<svg class="diagram arch msa" viewBox="194 1076 1018 458" role="img" aria-label="{% if zh %}MiniMax 稀疏注意力的完整结构：索引分支、主分支，以及两个 query 组的注意力掩码{% else %}Full architecture of MiniMax Sparse Attention: the index branch, the main branch, and the attention masks of two query groups{% endif %}">
+  <title>{% if zh %}MiniMax 稀疏注意力的完整结构：索引分支、主分支，以及两个 query 组的注意力掩码{% else %}Full architecture of MiniMax Sparse Attention: the index branch, the main branch, and the attention masks of two query groups{% endif %}</title>
+  {% include diagram-markers.html id=id %}
+  <rect class="d-panel" x="201" y="1125" width="495" height="372" rx="12"/>
+  <path class="d-line" d="M446,1506 V1484 H312 V1458" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line" d="M446,1484 H566 V1458" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line green" d="M281,1419 V1394" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M281,1356 V1327" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M281,1297 V1268" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M343,1419 V1394" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M343,1356 V1327" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M343,1297 V1268" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M312,1230 V1205" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line purple" d="M506,1419 V1327" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line purple" d="M568,1419 V1394" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line purple" d="M568,1356 V1327" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line accent" d="M631,1419 V1394" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line accent" d="M631,1356 V1327" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line purple" d="M506,1291 V1268" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line purple" d="M568,1291 V1268" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line purple" d="M506,1224 V1205" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line purple" d="M568,1224 V1205" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line" d="M566,1166 V1107" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line green" d="M400,1185 H457 V1248 H477" marker-end="url(#{{ id }}-arrow-green)"/>
+  <text class="d-label" x="446" y="1526" text-anchor="middle">{% if zh %}隐藏状态{% else %}Hidden states{% endif %}</text>
+  <text class="d-label" x="566" y="1097" text-anchor="middle">{% if zh %}注意力输出{% else %}Attention output{% endif %}</text>
+  <rect class="d-box green" x="225" y="1419" width="173" height="36" rx="6"/>
+  <text class="d-label b" x="311.5" y="1443.0" text-anchor="middle">{% if zh %}线性投影{% else %}Linear projection{% endif %}</text>
+  <rect class="d-box" x="480" y="1419" width="173" height="36" rx="6"/>
+  <text class="d-label b" x="566.5" y="1443.0" text-anchor="middle">{% if zh %}线性投影{% else %}Linear projection{% endif %}</text>
+  <rect class="d-box green" x="250" y="1356" width="124" height="36" rx="6"/>
+  <text class="d-label b" x="312.0" y="1380.0" text-anchor="middle">Norm &amp; RoPE</text>
+  <rect class="d-box" x="537" y="1356" width="124" height="36" rx="6"/>
+  <text class="d-label b" x="599.0" y="1380.0" text-anchor="middle">Norm &amp; RoPE</text>
+  <rect class="d-box green" x="254" y="1297" width="53" height="28" rx="6"/>
+  <text class="d-label b" x="280.5" y="1317.0" text-anchor="middle">K<tspan class="s" dy="5">idx</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan></text>
+  <rect class="d-box green" x="322" y="1291" width="53" height="28" rx="6"/>
+  <rect class="d-box green" x="317" y="1297" width="53" height="28" rx="6"/>
+  <text class="d-label b" x="343.5" y="1317.0" text-anchor="middle">Q<tspan class="s" dy="5">idx</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan></text>
+  <rect class="d-box purple" x="485" y="1291" width="53" height="28" rx="6"/>
+  <rect class="d-box purple" x="480" y="1297" width="53" height="28" rx="6"/>
+  <text class="d-label b" x="506.5" y="1317.0" text-anchor="middle">V</text>
+  <rect class="d-box purple" x="548" y="1291" width="53" height="28" rx="6"/>
+  <rect class="d-box purple" x="543" y="1297" width="53" height="28" rx="6"/>
+  <text class="d-label b" x="569.5" y="1317.0" text-anchor="middle">K</text>
+  <rect class="d-box accent" x="620" y="1279" width="53" height="28" rx="6"/>
+  <rect class="d-box accent" x="615" y="1285" width="53" height="28" rx="6"/>
+  <rect class="d-box accent" x="610" y="1291" width="53" height="28" rx="6"/>
+  <rect class="d-box accent" x="605" y="1297" width="53" height="28" rx="6"/>
+  <text class="d-label b" x="631.5" y="1317.0" text-anchor="middle">Q</text>
+  <path class="d-line accent" d="M631,1278 V1205" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <rect class="d-box green" x="225" y="1230" width="173" height="36" rx="6"/>
+  <text class="d-label b" x="311.5" y="1254.0" text-anchor="middle">{% if zh %}分数{% else %}Score{% endif %} = Q<tspan class="s" dy="5">idx</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>K<tspan class="s" dy="-8" dx="1.5">⊤</tspan><tspan class="s" dy="13" dx="-11.0">idx</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan></text>
+  <rect class="d-box green" x="225" y="1167" width="173" height="36" rx="6"/>
+  <text class="d-label b" x="311.5" y="1191.0" text-anchor="middle">{% if zh %}按块取最大值{% else %}Block max pooling{% endif %}</text>
+  <rect class="d-box green" x="485" y="1224" width="117" height="36" rx="6"/>
+  <rect class="d-box green" x="480" y="1230" width="117" height="36" rx="6"/>
+  <text class="d-label b tight" x="538.5" y="1254.0" text-anchor="middle">{% if zh %}Top-k KV 块{% else %}Top-k KV blocks{% endif %}</text>
+  <rect class="d-box" x="480" y="1167" width="173" height="36" rx="6"/>
+  <text class="d-label b" x="566.5" y="1191.0" text-anchor="middle">{% if zh %}稀疏注意力{% else %}Sparse attention{% endif %}</text>
+  <rect class="d-muted" x="416" y="1155" width="7" height="22" opacity=".45"/>
+  <rect class="d-green" x="424" y="1149" width="7" height="28"/>
+  <rect class="d-muted" x="432" y="1162" width="7" height="15" opacity=".45"/>
+  <rect class="d-muted" x="440" y="1158" width="7" height="19" opacity=".45"/>
+  <rect class="d-green" x="448" y="1146" width="7" height="31"/>
+  <rect class="d-muted" x="456" y="1166" width="7" height="11" opacity=".45"/>
+  <rect class="d-muted" x="464" y="1153" width="7" height="24" opacity=".45"/>
+  <text class="d-label b" x="452" y="1204" text-anchor="end">Top-k</text>
+  <text class="d-label b" x="452" y="1223" text-anchor="end">{% if zh %}索引{% else %}index{% endif %}</text>
+  <path class="d-line dashed" d="M653,1185 H859" marker-end="url(#{{ id }}-arrow)"/>
+  <rect class="d-box" x="861" y="1167" width="192" height="36" rx="6"/>
+  <text class="d-label b" x="957.0" y="1191.0" text-anchor="middle">{% if zh %}注意力掩码{% else %}Attention mask{% endif %}</text>
+  <path class="d-line" d="M770,1222 Q770,1214 780,1214 H947 Q957,1214 957,1206 Q957,1214 967,1214 H1134 Q1144,1214 1144,1222"/>
+  <rect class="d-box purple" x="709" y="1248" width="241" height="249" rx="10"/>
+  <rect class="d-box purple" x="765" y="1230" width="130" height="36" rx="6"/>
+  <text class="d-label b" x="830.0" y="1254.0" text-anchor="middle">{% if zh %}Query 组 1{% else %}Query group 1{% endif %}</text>
+  <rect class="d-box amber" x="964" y="1248" width="241" height="249" rx="10"/>
+  <rect class="d-box amber" x="1020" y="1230" width="130" height="36" rx="6"/>
+  <text class="d-label b" x="1085.0" y="1254.0" text-anchor="middle">{% if zh %}Query 组 2{% else %}Query group 2{% endif %}</text>
+  <rect class="d-purple" x="726.0" y="1272.0" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1285.9" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1285.9" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1299.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1299.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1299.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="767.6" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="767.6" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="781.5" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="767.6" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="781.5" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="795.4" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="767.6" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="781.5" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="795.4" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="809.2" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="726.0" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="739.9" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="753.7" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="767.6" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="781.5" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="795.4" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="809.2" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="823.1" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="767.6" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="781.5" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="795.4" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="809.2" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="823.1" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="837.0" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="767.6" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="781.5" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="795.4" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="809.2" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="823.1" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="837.0" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="850.8" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="726.0" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="739.9" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="753.7" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="767.6" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="781.5" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="795.4" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="809.2" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="823.1" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="837.0" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="850.8" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="864.7" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="726.0" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="739.9" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="753.7" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="767.6" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="781.5" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="795.4" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="809.2" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="823.1" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="837.0" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="850.8" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="864.7" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="878.6" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="726.0" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="739.9" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="753.7" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="767.6" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="781.5" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="795.4" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="809.2" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="823.1" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="837.0" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="850.8" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="864.7" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="878.6" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="892.4" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="726.0" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="739.9" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="753.7" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="767.6" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="781.5" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="795.4" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="809.2" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="823.1" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="837.0" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="850.8" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="864.7" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="878.6" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="892.4" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="906.3" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="726.0" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="739.9" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="753.7" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="767.6" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="781.5" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="795.4" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="809.2" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="823.1" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="837.0" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="850.8" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="864.7" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="878.6" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="892.4" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="906.3" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-purple" x="920.2" y="1466.2" width="13.0" height="13.0"/>
+  <path class="d-line" d="M767.1,1313.6 V1480.0"/>
+  <path class="d-line" d="M808.7,1355.2 V1480.0"/>
+  <path class="d-line" d="M850.3,1396.8 V1480.0"/>
+  <path class="d-line" d="M891.9,1438.4 V1480.0"/>
+  <rect class="d-amber" x="981.0" y="1272.0" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="981.0" y="1285.9" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="994.9" y="1285.9" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="981.0" y="1299.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="994.9" y="1299.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1008.7" y="1299.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="981.0" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="994.9" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1008.7" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1022.6" y="1313.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="981.0" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="994.9" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1008.7" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1022.6" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1036.5" y="1327.5" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="981.0" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="994.9" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1008.7" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1022.6" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1036.5" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1050.3" y="1341.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1022.6" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1036.5" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1050.3" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1064.2" y="1355.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="981.0" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="994.9" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1008.7" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1022.6" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1036.5" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1050.3" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1064.2" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1078.1" y="1369.1" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1022.6" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1036.5" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1050.3" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1064.2" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1078.1" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1092.0" y="1383.0" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1022.6" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1036.5" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1050.3" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1064.2" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1078.1" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1092.0" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1105.8" y="1396.8" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1022.6" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1036.5" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1050.3" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1064.2" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1078.1" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1092.0" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1105.8" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1119.7" y="1410.7" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1022.6" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1036.5" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1050.3" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1064.2" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1078.1" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1092.0" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1105.8" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1119.7" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1133.6" y="1424.6" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1022.6" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1036.5" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1050.3" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1064.2" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1078.1" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1092.0" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1105.8" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1119.7" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1133.6" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1147.4" y="1438.4" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1022.6" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1036.5" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1050.3" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1064.2" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1078.1" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1092.0" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1105.8" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1119.7" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1133.6" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1147.4" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1161.3" y="1452.3" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="981.0" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="994.9" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1008.7" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1022.6" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1036.5" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1050.3" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1064.2" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1078.1" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-bg" x="1092.0" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1105.8" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1119.7" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1133.6" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1147.4" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1161.3" y="1466.2" width="13.0" height="13.0"/>
+  <rect class="d-amber" x="1175.2" y="1466.2" width="13.0" height="13.0"/>
+  <path class="d-line" d="M1022.1,1313.6 V1480.0"/>
+  <path class="d-line" d="M1063.7,1355.2 V1480.0"/>
+  <path class="d-line" d="M1105.3,1396.8 V1480.0"/>
+  <path class="d-line" d="M1146.9,1438.4 V1480.0"/>
+  <rect class="d-purple" x="832" y="1284" width="11" height="11"/>
+  <text class="d-small" x="849" y="1295" text-anchor="start">{% if zh %}选中{% else %}selected{% endif %}</text>
+  <rect class="d-bg" x="832" y="1302" width="11" height="11"/>
+  <text class="d-small" x="849" y="1313" text-anchor="start">{% if zh %}未选中{% else %}not selected{% endif %}</text>
+  <rect class="d-purple" x="876.0" y="1322" width="13" height="13"/>
+  <rect class="d-purple" x="889.9" y="1322" width="13" height="13"/>
+  <rect class="d-purple" x="903.7" y="1322" width="13" height="13"/>
+  <text class="d-small" x="852" y="1334" text-anchor="end">query</text>
+  <path class="d-line" d="M856,1329 H873" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line" d="M876,1339 V1343 H917 V1339"/>
+  <text class="d-small" x="896" y="1359" text-anchor="middle">{% if zh %}key 块{% else %}key block{% endif %}</text>
+</svg>
+</div>

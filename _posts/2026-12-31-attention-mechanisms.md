@@ -268,6 +268,42 @@ $$
 
 There are no separate keys and values here: each entry serves as both key and value and is shared by all query heads. V4 uses $$m = 4$$ and $$n_{\text{win}} = 128$$, with $$k = 1024$$ in V4-Pro and $$k = 512$$ in V4-Flash. Because the indexer has only $$1/m$$ as many entries to score, compression makes the $$O(N^2)$$ part cheaper too.
 
+### MiniMax Sparse Attention (MSA) {#msa}
+
+Also in 2026, MiniMax introduced [MSA](https://arxiv.org/abs/2606.13392), the attention behind MiniMax M3. It follows the same recipe as DSA, where a small learned indexer picks the top-k and normal attention runs on the result, but it is built on GQA and it selects **whole blocks of tokens** instead of single ones.
+
+<div class="figure" markdown="0">
+{% include attention/msa.html lang="en" %}
+<p class="fig-caption">Left: the index branch (green) scores the blocks and the main branch attends to the selected ones. Right: each query group ends up with its own mask, and the block that holds the query is always selected. Redrawn from Figure 1 of the <a href="https://arxiv.org/abs/2606.13392">MSA paper</a>.</p>
+</div>
+
+The index branch has one query head per GQA group $$r$$ and a single key head shared by all groups. It scores every past token, then gives each block $$B_b$$ the score of its best token:
+
+$$
+M_{t,b}^{(r)} = \max_{s \in B_b,\ s \le t} \frac{q_t^{\text{idx},(r)} \cdot k_s^{\text{idx}}}{\sqrt{d_{\text{idx}}}}
+$$
+
+Each group then keeps its own top-k blocks, $$\mathcal{I}_t^{(r)} = \text{Top-k}_b\,(M_{t,b}^{(r)})$$. One of the k slots is always reserved for the block that contains the query. Every query head $$h$$ in the group runs standard attention on the tokens in those blocks:
+
+$$
+o_t^{(h)} = \text{Attn}\left(q_t^{(h)},\ K^{(r)}[\mathcal{I}_t^{(r)}],\ V^{(r)}[\mathcal{I}_t^{(r)}]\right)
+$$
+
+Here is how it compares with DSA:
+
+| | DSA (V3.2) | MSA (M3) |
+| --- | --- | --- |
+| Built on | MLA | GQA |
+| Selects | 2,048 tokens | 16 blocks of 128 tokens (2,048 in total) |
+| Selection shared by | all query heads | the query heads of one GQA group |
+| Indexer score | ReLU, weighted sum over heads | one head per group, max over the block |
+| Nearby tokens | no reserved slot | the query's own block is always kept |
+| KV cache per token | MLA's latent vector + RoPE key | one KV per group |
+
+Picking single tokens is more precise. Picking blocks keeps memory reads contiguous, which is easier to run fast on GPUs, and different groups can look at different places. As in DSA, the indexer is trained with a KL loss to match the main attention, starting with a warm-up under full attention, and its scoring is still $$O(N^2)$$ but cheap. MiniMax reports quality on par with GQA at 28.4× less attention compute per token with a 1M context.
+
+Its successor, [MSA2](https://arxiv.org/abs/2612.07395), came out in December 2026 with MiniMax M4 and moves closer to CSA. It uses smaller blocks of 16 tokens, one selection shared by all heads, and a single cached vector that serves as both key and value.
+
 ## 3. Linear attention {#linear-attention}
 
 <p class="sidenote">Coming soon. This is the third branch of the map.</p>
@@ -283,6 +319,8 @@ There are no separate keys and values here: each entry serves as both key and va
 7. [DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf) (2025)
 8. [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/abs/2512.02556) (2025)
 9. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) (2026)
+10. [MiniMax Sparse Attention](https://arxiv.org/abs/2606.13392) (2026)
+11. [MiniMax Sparse Attention 2: Hardware-Efficient Long-Context Modeling at Frontier Scale](https://arxiv.org/abs/2612.07395) (2026)
 
 </div>
 <div lang="zh" markdown="1">
@@ -548,6 +586,42 @@ $$
 
 这里没有单独的 key 和 value：每个条目既当 key 又当 value，并由所有 query 头共享。V4 取 $$m = 4$$、$$n_{\text{win}} = 128$$；V4-Pro 的 $$k = 1024$$，V4-Flash 的 $$k = 512$$。索引器要打分的条目只有原来的 $$1/m$$，所以压缩也让 $$O(N^2)$$ 的部分更便宜。
 
+### MiniMax 稀疏注意力（MSA） {#msa-zh}
+
+同样在 2026 年，MiniMax 提出了 [MSA](https://arxiv.org/abs/2606.13392)，用在 MiniMax M3 里。它的思路和 DSA 一样：用一个可学习的小索引器选出 top-k，再对选中的内容做普通注意力。不同的是，它建立在 GQA 上，而且选的是**整块 token**，不是单个 token。
+
+<div class="figure" markdown="0">
+{% include attention/msa.html lang="zh" %}
+<p class="fig-caption">左：索引分支（绿色）给各个块打分，主分支只关注选中的块。右：每个 query 组都有自己的掩码，query 所在的块总会被选中。重绘自 <a href="https://arxiv.org/abs/2606.13392">MSA 论文</a>图 1。</p>
+</div>
+
+索引分支为每个 GQA 组 $$r$$ 设一个 query 头，所有组共用一个 key 头。它先给每个历史 token 打分，再把块 $$B_b$$ 里的最高分作为这个块的分数：
+
+$$
+M_{t,b}^{(r)} = \max_{s \in B_b,\ s \le t} \frac{q_t^{\text{idx},(r)} \cdot k_s^{\text{idx}}}{\sqrt{d_{\text{idx}}}}
+$$
+
+然后每个组各自保留 top-k 个块，$$\mathcal{I}_t^{(r)} = \text{Top-k}_b\,(M_{t,b}^{(r)})$$，其中一个名额固定留给 query 所在的块。组内的每个 query 头 $$h$$ 对这些块里的 token 做标准注意力：
+
+$$
+o_t^{(h)} = \text{Attn}\left(q_t^{(h)},\ K^{(r)}[\mathcal{I}_t^{(r)}],\ V^{(r)}[\mathcal{I}_t^{(r)}]\right)
+$$
+
+和 DSA 对比：
+
+| | DSA（V3.2） | MSA（M3） |
+| --- | --- | --- |
+| 基础 | MLA | GQA |
+| 选择的内容 | 2,048 个 token | 16 个块，每块 128 个 token（共 2,048 个） |
+| 谁共享同一份选择 | 所有 query 头 | 同一 GQA 组内的 query 头 |
+| 索引分数 | ReLU，各头加权求和 | 每组一个头，取块内最大值 |
+| 附近的 token | 没有保留名额 | query 所在的块总会保留 |
+| 每个 token 的 KV 缓存 | MLA 的潜在向量 + RoPE key | 每组一份 KV |
+
+按单个 token 选更精确；按块选则让内存读取保持连续，在 GPU 上更容易跑得快，而且不同的组可以看不同的位置。和 DSA 一样，索引器用 KL 损失去拟合主注意力，先在完整注意力下预热；它的打分仍是 $$O(N^2)$$，但很便宜。MiniMax 报告说，在 1M 上下文下，MSA 的质量与 GQA 相当，每个 token 的注意力计算量减少到 1/28.4。
+
+它的后续版本 [MSA2](https://arxiv.org/abs/2612.07395) 在 2026 年 12 月随 MiniMax M4 发布，设计上更接近 CSA：块缩小到 16 个 token，所有头共享一份选择，并且只缓存一个同时充当 key 和 value 的向量。
+
 ## 3. 线性注意力 {#linear-attention-zh}
 
 <p class="sidenote">待补充。这是全景图里的第三个分支。</p>
@@ -563,5 +637,7 @@ $$
 7. [DeepSeek-V3.2-Exp: Boosting Long-Context Efficiency with DeepSeek Sparse Attention](https://github.com/deepseek-ai/DeepSeek-V3.2-Exp/blob/main/DeepSeek_V3_2.pdf) (2025)
 8. [DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models](https://arxiv.org/abs/2512.02556) (2025)
 9. [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348) (2026)
+10. [MiniMax Sparse Attention](https://arxiv.org/abs/2606.13392) (2026)
+11. [MiniMax Sparse Attention 2: Hardware-Efficient Long-Context Modeling at Frontier Scale](https://arxiv.org/abs/2612.07395) (2026)
 
 </div>
