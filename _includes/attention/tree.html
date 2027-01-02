@@ -5,12 +5,12 @@
 {%- assign zh = false -%}{%- assign s = "" -%}
 {%- if include.lang == "zh" -%}{%- assign zh = true -%}{%- assign s = "-zh" -%}{%- endif -%}
 {% assign id = "treew" | append: s %}
-<svg class="diagram tree-wide" viewBox="0 0 844 524" role="group" aria-label="{% if zh %}注意力机制知识树{% else %}Knowledge tree of attention mechanisms{% endif %}">
+<svg class="diagram tree-wide" viewBox="0 0 828 438" role="group" aria-label="{% if zh %}注意力机制知识树{% else %}Knowledge tree of attention mechanisms{% endif %}">
   {% include diagram-markers.html id=id %}
-  <a href="#overview{{ s }}"><rect class="d-box " x="321" y="8" width="150" height="40" rx="8"/><text class="d-title" x="396" y="33" text-anchor="middle">{% if zh %}注意力机制{% else %}Attention{% endif %}</text></a>
-  <path class="d-line" d="M396,48 V64 H158 V82" marker-end="url(#{{ id }}-arrow)"/>
-  <path class="d-line" d="M396,48 V64 H436 V82" marker-end="url(#{{ id }}-arrow)"/>
-  <path class="d-line dashed" d="M396,48 V64 H768 V82" marker-end="url(#{{ id }}-arrow)"/>
+  <a href="#overview{{ s }}"><rect class="d-box " x="378" y="8" width="150" height="40" rx="8"/><text class="d-title" x="453" y="33" text-anchor="middle">{% if zh %}注意力机制{% else %}Attention{% endif %}</text></a>
+  <path class="d-line" d="M453,48 V64 H158 V82" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line" d="M453,48 V64 H520 V82" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line dashed" d="M453,48 V64 H748 V82" marker-end="url(#{{ id }}-arrow)"/>
   <a href="#full-attention{{ s }}"><rect class="d-box accent" x="63" y="84" width="190" height="52" rx="8"/><text class="d-title" x="158" y="106.5" text-anchor="middle">{% if zh %}全注意力{% else %}Full attention{% endif %}</text><text class="d-small" x="158" y="123.5" text-anchor="middle">{% if zh %}看所有历史 token · O(N²){% else %}every past token · O(N²){% endif %}</text></a>
   <path class="d-line accent" d="M158,136 V168" marker-end="url(#{{ id }}-arrow-accent)"/>
   <a href="#scaled-dot-product{{ s }}"><rect class="d-box accent" x="63" y="170" width="190" height="40" rx="8"/><text class="d-label" x="158" y="195" text-anchor="middle">Scaled dot-product</text></a>
@@ -25,41 +25,27 @@
   <a href="#mla{{ s }}"><rect class="d-box accent" x="212" y="342" width="98" height="52" rx="8"/><text class="d-label" x="261" y="364.5" text-anchor="middle">MLA</text><text class="d-small" x="261" y="381.5" text-anchor="middle">{% if zh %}压缩 KV{% else %}compressed KV{% endif %}</text></a>
   <path class="d-line accent dashed" d="M55,394 V412 H158 V396" marker-end="url(#{{ id }}-arrow-accent)"/>
   <text class="d-small" x="106.5" y="428" text-anchor="middle">{% if zh %}GQA 介于 MHA 与 MQA 之间{% else %}GQA sits between MHA and MQA{% endif %}</text>
-  <a href="#sparse-attention{{ s }}"><rect class="d-box green" x="341" y="84" width="190" height="52" rx="8"/><text class="d-title" x="436" y="106.5" text-anchor="middle">{% if zh %}稀疏注意力{% else %}Sparse attention{% endif %}</text><text class="d-small" x="436" y="123.5" text-anchor="middle">{% if zh %}只看一部分 · < O(N²){% else %}a chosen subset · < O(N²){% endif %}</text></a>
-  <path class="d-line green" d="M436,136 V168" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#sparse-transformer{{ s }}"><rect class="d-box green" x="341" y="170" width="190" height="40" rx="8"/><text class="d-label" x="436" y="195" text-anchor="middle">Sparse Transformer</text></a>
-  <path class="d-line green" d="M436,210 V231 H378 V252" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#sparse-transformer{{ s }}"><rect class="d-box green" x="328" y="254" width="100" height="40" rx="8"/><text class="d-label" x="378" y="279" text-anchor="middle">Strided</text></a>
-  <path class="d-line green" d="M436,210 V231 H494 V252" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#sparse-transformer{{ s }}"><rect class="d-box green" x="444" y="254" width="100" height="40" rx="8"/><text class="d-label" x="494" y="279" text-anchor="middle">Fixed</text></a>
-  <path class="d-line green dashed" d="M378,294 V317 H351 V340" marker-end="url(#{{ id }}-arrow-green)"/>
-  <text class="d-small" x="388" y="324" text-anchor="start">{% if zh %}其中的局部头{% else %}its local head{% endif %}</text>
-  <a href="#sliding-window{{ s }}"><rect class="d-box green" x="316" y="342" width="70" height="52" rx="8"/><text class="d-label" x="351" y="364.5" text-anchor="middle">Sliding</text><text class="d-label" x="351" y="381.5" text-anchor="middle">window</text></a>
-  <a href="#sliding-window{{ s }}"><rect class="d-box green" x="401" y="342" width="70" height="52" rx="8"/><text class="d-label" x="436" y="364.5" text-anchor="middle">Dilated</text><text class="d-label" x="436" y="381.5" text-anchor="middle">window</text></a>
-  <a href="#longformer{{ s }}"><rect class="d-box green" x="486" y="342" width="70" height="52" rx="8"/><text class="d-label" x="521" y="364.5" text-anchor="middle">Global</text><text class="d-label" x="521" y="381.5" text-anchor="middle">tokens</text></a>
-  <path class="d-line green" d="M386,368 H399" marker-end="url(#{{ id }}-arrow-green)"/>
-  <path class="d-line green" d="M351,394 V413 H436 V432" marker-end="url(#{{ id }}-arrow-green)"/>
-  <path class="d-line green" d="M436,394 V432" marker-end="url(#{{ id }}-arrow-green)"/>
-  <path class="d-line green" d="M521,394 V413 H436 V432" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#longformer{{ s }}"><rect class="d-box green" x="341" y="434" width="190" height="40" rx="8"/><text class="d-label" x="436" y="459" text-anchor="middle">Longformer</text></a>
-  <path class="d-line green" d="M436,136 V152 H636 V340" marker-end="url(#{{ id }}-arrow-green)"/>
-  <text class="d-small" x="644" y="284" text-anchor="start">{% if zh %}由模型{% else %}learned{% endif %}</text>
-  <text class="d-small" x="644" y="299" text-anchor="start">{% if zh %}学习选择{% else %}selection{% endif %}</text>
-  <text class="d-small" x="426" y="156" text-anchor="end">{% if zh %}固定模式{% else %}fixed patterns{% endif %}</text>
-  <a href="#dsa{{ s }}"><rect class="d-box green" x="577" y="342" width="118" height="52" rx="8"/><text class="d-label" x="636" y="364.5" text-anchor="middle">DSA</text><text class="d-small" x="636" y="381.5" text-anchor="middle">{% if zh %}学习的 top-k{% else %}learned top-k{% endif %}</text></a>
-  <path class="d-line green" d="M636,394 V432" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#csa{{ s }}"><rect class="d-box green" x="577" y="434" width="118" height="52" rx="8"/><text class="d-label" x="636" y="456.5" text-anchor="middle">CSA</text><text class="d-small" x="636" y="473.5" text-anchor="middle">{% if zh %}在合并的 KV 上做 DSA{% else %}DSA on merged KV{% endif %}</text></a>
-  <path class="d-line accent dashed" d="M261,394 V500 H568 V368 H575" marker-end="url(#{{ id }}-arrow-accent)"/>
-  <text class="d-small" x="414.5" y="516" text-anchor="middle">{% if zh %}DSA 建立在 MLA 的潜在 KV 上{% else %}DSA runs on MLA’s latent KV{% endif %}</text>
-  <a href="#linear-attention{{ s }}"><rect class="d-box purple" x="696" y="84" width="144" height="52" rx="8" stroke-dasharray="5 4"/><text class="d-title" x="768" y="106.5" text-anchor="middle">{% if zh %}线性注意力{% else %}Linear attention{% endif %}</text><text class="d-small" x="768" y="123.5" text-anchor="middle">{% if zh %}O(N) · 待补充{% else %}O(N) · coming soon{% endif %}</text></a>
+  <a href="#sparse-attention{{ s }}"><rect class="d-box green" x="425" y="84" width="190" height="52" rx="8"/><text class="d-title" x="520" y="106.5" text-anchor="middle">{% if zh %}稀疏注意力{% else %}Sparse attention{% endif %}</text><text class="d-small" x="520" y="123.5" text-anchor="middle">{% if zh %}只看一部分 · < O(N²){% else %}a chosen subset · < O(N²){% endif %}</text></a>
+  <path class="d-line green" d="M520,136 V158 H430 V232" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M520,136 V158 H612 V232" marker-end="url(#{{ id }}-arrow-green)"/>
+  <text class="d-small" x="438" y="216" text-anchor="start">{% if zh %}由模型学习选择{% else %}learned selection{% endif %}</text>
+  <text class="d-small" x="620" y="216" text-anchor="start">{% if zh %}固定模式{% else %}fixed pattern{% endif %}</text>
+  <a href="#dsa{{ s }}"><rect class="d-box green" x="355" y="234" width="150" height="52" rx="8"/><text class="d-label" x="430" y="256.5" text-anchor="middle">DSA</text><text class="d-small" x="430" y="273.5" text-anchor="middle">{% if zh %}在 MLA 的 KV 上选 top-k{% else %}top-k over MLA’s KV{% endif %}</text></a>
+  <a href="#sliding-window{{ s }}"><rect class="d-box green" x="532" y="234" width="160" height="52" rx="8"/><text class="d-label" x="612" y="256.5" text-anchor="middle">{% if zh %}滑动窗口（SWA）{% else %}Sliding window (SWA){% endif %}</text><text class="d-small" x="612" y="273.5" text-anchor="middle">{% if zh %}最近 w 个 · O(N·w){% else %}last w tokens · O(N·w){% endif %}</text></a>
+  <path class="d-line green" d="M430,286 V340" marker-end="url(#{{ id }}-arrow-green)"/>
+  <a href="#csa{{ s }}"><rect class="d-box green" x="355" y="342" width="150" height="52" rx="8"/><text class="d-label" x="430" y="364.5" text-anchor="middle">CSA</text><text class="d-small" x="430" y="381.5" text-anchor="middle">{% if zh %}在合并的 KV 上做 DSA{% else %}DSA on merged KV{% endif %}</text></a>
+  <path class="d-line green dashed" d="M612,286 V368 H507" marker-end="url(#{{ id }}-arrow-green)"/>
+  <text class="d-small" x="514" y="387" text-anchor="start">{% if zh %}再加最近的窗口{% else %}plus a recent window{% endif %}</text>
+  <path class="d-line accent dashed" d="M310,368 H332 V260 H353" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <a href="#linear-attention{{ s }}"><rect class="d-box purple" x="676" y="84" width="144" height="52" rx="8" stroke-dasharray="5 4"/><text class="d-title" x="748" y="106.5" text-anchor="middle">{% if zh %}线性注意力{% else %}Linear attention{% endif %}</text><text class="d-small" x="748" y="123.5" text-anchor="middle">{% if zh %}O(N) · 待补充{% else %}O(N) · coming soon{% endif %}</text></a>
 </svg>
 {% assign id = "treen" | append: s %}
-<svg class="diagram tree-narrow" viewBox="0 0 360 1122" role="group" aria-label="{% if zh %}注意力机制知识树{% else %}Knowledge tree of attention mechanisms{% endif %}">
+<svg class="diagram tree-narrow" viewBox="0 0 360 836" role="group" aria-label="{% if zh %}注意力机制知识树{% else %}Knowledge tree of attention mechanisms{% endif %}">
   {% include diagram-markers.html id=id %}
   <a href="#overview{{ s }}"><rect class="d-box " x="100" y="8" width="160" height="40" rx="8"/><text class="d-title" x="180" y="33" text-anchor="middle">{% if zh %}注意力机制{% else %}Attention{% endif %}</text></a>
   <path class="d-line" d="M100,28 H8 V98 H83" marker-end="url(#{{ id }}-arrow)"/>
   <path class="d-line" d="M8,98 V490 H83" marker-end="url(#{{ id }}-arrow)"/>
-  <path class="d-line dashed" d="M8,490 V1088 H83" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line dashed" d="M8,490 V802 H83" marker-end="url(#{{ id }}-arrow)"/>
   <a href="#full-attention{{ s }}"><rect class="d-box accent" x="85" y="72" width="190" height="52" rx="8"/><text class="d-title" x="180" y="94.5" text-anchor="middle">{% if zh %}全注意力{% else %}Full attention{% endif %}</text><text class="d-small" x="180" y="111.5" text-anchor="middle">{% if zh %}看所有历史 token · O(N²){% else %}every past token · O(N²){% endif %}</text></a>
   <path class="d-line accent" d="M180,124 V156" marker-end="url(#{{ id }}-arrow-accent)"/>
   <a href="#scaled-dot-product{{ s }}"><rect class="d-box accent" x="85" y="158" width="190" height="40" rx="8"/><text class="d-label" x="180" y="183" text-anchor="middle">Scaled dot-product</text></a>
@@ -75,27 +61,16 @@
   <path class="d-line accent dashed" d="M72,382 V400 H180 V384" marker-end="url(#{{ id }}-arrow-accent)"/>
   <text class="d-small" x="126" y="416" text-anchor="middle">{% if zh %}GQA 介于 MHA 与 MQA 之间{% else %}GQA sits between MHA and MQA{% endif %}</text>
   <a href="#sparse-attention{{ s }}"><rect class="d-box green" x="85" y="464" width="190" height="52" rx="8"/><text class="d-title" x="180" y="486.5" text-anchor="middle">{% if zh %}稀疏注意力{% else %}Sparse attention{% endif %}</text><text class="d-small" x="180" y="503.5" text-anchor="middle">{% if zh %}只看一部分 · < O(N²){% else %}a chosen subset · < O(N²){% endif %}</text></a>
-  <path class="d-line green" d="M180,516 V548" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#sparse-transformer{{ s }}"><rect class="d-box green" x="85" y="550" width="190" height="40" rx="8"/><text class="d-label" x="180" y="575" text-anchor="middle">Sparse Transformer</text></a>
-  <path class="d-line green" d="M180,590 V611 H115 V632" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#sparse-transformer{{ s }}"><rect class="d-box green" x="65" y="634" width="100" height="40" rx="8"/><text class="d-label" x="115" y="659" text-anchor="middle">Strided</text></a>
-  <path class="d-line green" d="M180,590 V611 H245 V632" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#sparse-transformer{{ s }}"><rect class="d-box green" x="195" y="634" width="100" height="40" rx="8"/><text class="d-label" x="245" y="659" text-anchor="middle">Fixed</text></a>
-  <path class="d-line green dashed" d="M115,674 V697 H76 V720" marker-end="url(#{{ id }}-arrow-green)"/>
-  <text class="d-small" x="125" y="704" text-anchor="start">{% if zh %}其中的局部头{% else %}its local head{% endif %}</text>
-  <a href="#sliding-window{{ s }}"><rect class="d-box green" x="36" y="722" width="80" height="52" rx="8"/><text class="d-label" x="76" y="744.5" text-anchor="middle">Sliding</text><text class="d-label" x="76" y="761.5" text-anchor="middle">window</text></a>
-  <a href="#sliding-window{{ s }}"><rect class="d-box green" x="140" y="722" width="80" height="52" rx="8"/><text class="d-label" x="180" y="744.5" text-anchor="middle">Dilated</text><text class="d-label" x="180" y="761.5" text-anchor="middle">window</text></a>
-  <a href="#longformer{{ s }}"><rect class="d-box green" x="244" y="722" width="80" height="52" rx="8"/><text class="d-label" x="284" y="744.5" text-anchor="middle">Global</text><text class="d-label" x="284" y="761.5" text-anchor="middle">tokens</text></a>
-  <path class="d-line green" d="M116,748 H138" marker-end="url(#{{ id }}-arrow-green)"/>
-  <path class="d-line green" d="M76,774 V793 H180 V812" marker-end="url(#{{ id }}-arrow-green)"/>
-  <path class="d-line green" d="M180,774 V812" marker-end="url(#{{ id }}-arrow-green)"/>
-  <path class="d-line green" d="M284,774 V793 H180 V812" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#longformer{{ s }}"><rect class="d-box green" x="85" y="814" width="190" height="40" rx="8"/><text class="d-label" x="180" y="839" text-anchor="middle">Longformer</text></a>
-  <path class="d-line green" d="M275,490 H350 V908 H277" marker-end="url(#{{ id }}-arrow-green)"/>
-  <text class="d-small" x="342" y="872" text-anchor="end">{% if zh %}由模型学习选择{% else %}learned selection{% endif %}</text>
-  <a href="#dsa{{ s }}"><rect class="d-box green" x="85" y="882" width="190" height="52" rx="8"/><text class="d-label" x="180" y="904.5" text-anchor="middle">DSA</text><text class="d-small" x="180" y="921.5" text-anchor="middle">{% if zh %}在 MLA 的 KV 上学习 top-k{% else %}learned top-k, on MLA’s KV{% endif %}</text></a>
-  <path class="d-line green" d="M180,934 V962" marker-end="url(#{{ id }}-arrow-green)"/>
-  <a href="#csa{{ s }}"><rect class="d-box green" x="85" y="964" width="190" height="52" rx="8"/><text class="d-label" x="180" y="986.5" text-anchor="middle">CSA</text><text class="d-small" x="180" y="1003.5" text-anchor="middle">{% if zh %}在合并的 KV 上做 DSA{% else %}DSA on merged KV{% endif %}</text></a>
-  <a href="#linear-attention{{ s }}"><rect class="d-box purple" x="85" y="1062" width="190" height="52" rx="8" stroke-dasharray="5 4"/><text class="d-title" x="180" y="1084.5" text-anchor="middle">{% if zh %}线性注意力{% else %}Linear attention{% endif %}</text><text class="d-small" x="180" y="1101.5" text-anchor="middle">{% if zh %}O(N) · 待补充{% else %}O(N) · coming soon{% endif %}</text></a>
+  <path class="d-line green" d="M180,516 V538 H97 V578" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M180,516 V538 H268 V578" marker-end="url(#{{ id }}-arrow-green)"/>
+  <text class="d-small" x="105" y="562" text-anchor="start">{% if zh %}由模型学习选择{% else %}learned selection{% endif %}</text>
+  <text class="d-small" x="276" y="562" text-anchor="start">{% if zh %}固定模式{% else %}fixed pattern{% endif %}</text>
+  <a href="#dsa{{ s }}"><rect class="d-box green" x="22" y="580" width="150" height="52" rx="8"/><text class="d-label" x="97" y="602.5" text-anchor="middle">DSA</text><text class="d-small" x="97" y="619.5" text-anchor="middle">{% if zh %}在 MLA 的 KV 上选 top-k{% else %}top-k over MLA’s KV{% endif %}</text></a>
+  <a href="#sliding-window{{ s }}"><rect class="d-box green" x="188" y="580" width="160" height="52" rx="8"/><text class="d-label" x="268" y="602.5" text-anchor="middle">{% if zh %}滑动窗口（SWA）{% else %}Sliding window (SWA){% endif %}</text><text class="d-small" x="268" y="619.5" text-anchor="middle">{% if zh %}最近 w 个 · O(N·w){% else %}last w tokens · O(N·w){% endif %}</text></a>
+  <path class="d-line green" d="M97,632 V674" marker-end="url(#{{ id }}-arrow-green)"/>
+  <a href="#csa{{ s }}"><rect class="d-box green" x="22" y="676" width="150" height="52" rx="8"/><text class="d-label" x="97" y="698.5" text-anchor="middle">CSA</text><text class="d-small" x="97" y="715.5" text-anchor="middle">{% if zh %}在合并的 KV 上做 DSA{% else %}DSA on merged KV{% endif %}</text></a>
+  <path class="d-line green dashed" d="M268,632 V702 H174" marker-end="url(#{{ id }}-arrow-green)"/>
+  <text class="d-small" x="181" y="721" text-anchor="start">{% if zh %}再加最近的窗口{% else %}plus a recent window{% endif %}</text>
+  <a href="#linear-attention{{ s }}"><rect class="d-box purple" x="85" y="776" width="190" height="52" rx="8" stroke-dasharray="5 4"/><text class="d-title" x="180" y="798.5" text-anchor="middle">{% if zh %}线性注意力{% else %}Linear attention{% endif %}</text><text class="d-small" x="180" y="815.5" text-anchor="middle">{% if zh %}O(N) · 待补充{% else %}O(N) · coming soon{% endif %}</text></a>
 </svg>
 
