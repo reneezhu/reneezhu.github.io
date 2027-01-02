@@ -1,0 +1,172 @@
+{%- comment -%}
+  DSA 的完整结构：DeepSeek-V3.2 论文图 2 的重绘。绿色是 DSA 在 MLA 上新增的部分。
+  用法：include attention/dsa.html lang="en|zh"；窄屏上图可以横向滚动。
+{%- endcomment -%}
+{%- assign zh = false -%}{%- if include.lang == "zh" -%}{%- assign zh = true -%}{%- endif -%}
+{%- assign id = "dsa-" | append: include.lang -%}
+<div class="fig-scroll" tabindex="0" role="group" aria-label="{% if zh %}DeepSeek 稀疏注意力在 MLA 上的完整结构，绿色是索引器和 top-k 选择器{% else %}Full architecture of DeepSeek Sparse Attention on top of MLA, with the lightning indexer and top-k selector in green{% endif %}">
+<svg class="diagram arch dsa" viewBox="160 190 1112 550" role="img" aria-label="{% if zh %}DeepSeek 稀疏注意力在 MLA 上的完整结构，绿色是索引器和 top-k 选择器{% else %}Full architecture of DeepSeek Sparse Attention on top of MLA, with the lightning indexer and top-k selector in green{% endif %}">
+  <title>{% if zh %}DeepSeek 稀疏注意力在 MLA 上的完整结构，绿色是索引器和 top-k 选择器{% else %}Full architecture of DeepSeek Sparse Attention on top of MLA, with the lightning indexer and top-k selector in green{% endif %}</title>
+  {% include diagram-markers.html id=id %}
+  <path class="d-line" d="M698,696 V679"/>
+  <path class="d-line" d="M332,679 H832"/>
+  <path class="d-line accent" d="M332,679 V670" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line" d="M614,679 V615" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line" d="M832,679 V613" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line accent" d="M332,635 V602" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line accent" d="M332,620 H484 V566" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line accent" d="M326,566 V532" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line accent" d="M318,479 V467 H466 V515"/>
+  <path class="d-line accent" d="M398,467 V441" marker-end="url(#{{ id }}-arrow-accent)"/>
+  <path class="d-line purple" d="M614,579 V546 H832"/>
+  <path class="d-line purple" d="M723,546 V513" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line purple" d="M832,578 V440" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line purple" d="M723,478 V440" marker-end="url(#{{ id }}-arrow-purple)"/>
+  <path class="d-line" d="M384,388 V374 H832 V400"/>
+  <path class="d-line" d="M723,374 V400"/>
+  <path class="d-line" d="M703,374 V361" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line" d="M616,314 V304" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line" d="M689,280 H733" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line" d="M760,252 V237" marker-end="url(#{{ id }}-arrow)"/>
+  <path class="d-line green" d="M405,652 H1000 V602" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M832,678 H1191 V606" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M1093,678 V602" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M994,562 V544 H1093 V564"/>
+  <path class="d-line green" d="M1043,544 V529" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M1186,565 V491 H1109" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M1043,455 V436" marker-end="url(#{{ id }}-arrow-green)"/>
+  <path class="d-line green" d="M1014,419 H869" marker-end="url(#{{ id }}-arrow-green)"/>
+  <rect class="d-box" x="549" y="696" width="297" height="33" rx="7"/>
+  <circle class="d-line" cx="567.0" cy="712.5" r="10.5"/>
+  <circle class="d-line" cx="828.0" cy="712.5" r="10.5"/>
+  <circle class="d-line" cx="595.0" cy="712.5" r="10.5"/>
+  <circle class="d-line" cx="800.0" cy="712.5" r="10.5"/>
+  <circle class="d-line" cx="623.0" cy="712.5" r="10.5"/>
+  <circle class="d-line" cx="772.0" cy="712.5" r="10.5"/>
+  <circle class="d-line" cx="651.0" cy="712.5" r="10.5"/>
+  <circle class="d-line" cx="744.0" cy="712.5" r="10.5"/>
+  <text class="d-small" x="697.5" y="715.5" text-anchor="middle">··· ···</text>
+  <text class="d-label" x="541" y="719" text-anchor="end">{% if zh %}输入隐藏状态 {% else %}Input hidden {% endif %}h<tspan class="s" dy="5">t</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan></text>
+  <rect class="d-box accent" x="259" y="635" width="146" height="34" rx="7"/>
+  <circle class="d-line accent" cx="277.0" cy="652.0" r="10.5"/>
+  <circle class="d-line accent" cx="387.0" cy="652.0" r="10.5"/>
+  <circle class="d-line accent" cx="305.0" cy="652.0" r="10.5"/>
+  <circle class="d-line accent" cx="359.0" cy="652.0" r="10.5"/>
+  <text class="d-small" x="332.0" y="655.0" text-anchor="middle">···</text>
+  <text class="d-label" x="252" y="659" text-anchor="end">c<tspan class="s" dy="-8" dx="1.5">Q</tspan><tspan class="s" dy="13" dx="-9.9">t</tspan><tspan dy="-5" dx="6.1">&#8203;</tspan></text>
+  <rect class="d-box accent" x="286" y="549" width="63" height="34" rx="7"/>
+  <rect class="d-box accent" x="291" y="555" width="63" height="34" rx="7"/>
+  <rect class="d-box accent" x="296" y="561" width="63" height="34" rx="7"/>
+  <rect class="d-box accent" x="301" y="567" width="63" height="34" rx="7"/>
+  <circle class="d-line accent" cx="318.5" cy="584.0" r="10.5"/>
+  <circle class="d-line accent" cx="346.5" cy="584.0" r="10.5"/>
+  <text class="d-label" x="281" y="583" text-anchor="end">{q<tspan class="s" dy="-8" dx="1.5">C</tspan><tspan class="s" dy="13" dx="-9.1">t,i</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>}</text>
+  <rect class="d-box accent" x="246" y="479" width="145" height="34" rx="7"/>
+  <rect class="d-box accent" x="251" y="485" width="145" height="34" rx="7"/>
+  <rect class="d-box accent" x="256" y="491" width="145" height="34" rx="7"/>
+  <rect class="d-box accent" x="261" y="497" width="145" height="34" rx="7"/>
+  <circle class="d-line accent" cx="279.0" cy="514.0" r="10.5"/>
+  <circle class="d-line accent" cx="388.0" cy="514.0" r="10.5"/>
+  <circle class="d-line accent" cx="307.0" cy="514.0" r="10.5"/>
+  <circle class="d-line accent" cx="360.0" cy="514.0" r="10.5"/>
+  <text class="d-small" x="333.5" y="517.0" text-anchor="middle">···</text>
+  <text class="d-label" x="241" y="511" text-anchor="end">{q<tspan class="s" dy="-8" dx="1.5">A</tspan><tspan class="s" dy="13" dx="-9.4">t,i</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>}</text>
+  <rect class="d-box accent" x="451" y="514" width="36" height="33" rx="7"/>
+  <rect class="d-box accent" x="456" y="520" width="36" height="33" rx="7"/>
+  <rect class="d-box accent" x="461" y="526" width="36" height="33" rx="7"/>
+  <rect class="d-box accent" x="466" y="532" width="36" height="33" rx="7"/>
+  <circle class="d-line accent" cx="484.0" cy="548.5" r="10.5"/>
+  <text class="d-label" x="507" y="548" text-anchor="start">{q<tspan class="s" dy="-8" dx="1.5">R</tspan><tspan class="s" dy="13" dx="-9.4">t,i</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>}</text>
+  <rect class="d-box accent" x="311" y="388" width="146" height="34" rx="7"/>
+  <rect class="d-box accent" x="316" y="394" width="146" height="34" rx="7"/>
+  <rect class="d-box accent" x="321" y="400" width="146" height="34" rx="7"/>
+  <rect class="d-box accent" x="326" y="406" width="146" height="34" rx="7"/>
+  <circle class="d-line accent" cx="344.0" cy="423.0" r="10.5"/>
+  <circle class="d-line accent" cx="454.0" cy="423.0" r="10.5"/>
+  <circle class="d-line accent" cx="372.0" cy="423.0" r="10.5"/>
+  <circle class="d-line accent" cx="426.0" cy="423.0" r="10.5"/>
+  <text class="d-small" x="399.0" y="426.0" text-anchor="middle">···</text>
+  <text class="d-label" x="306" y="421" text-anchor="end">{[q<tspan class="s" dy="-8" dx="1.5">A</tspan><tspan class="s" dy="13" dx="-9.4">t,i</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>; q<tspan class="s" dy="-8" dx="1.5">R</tspan><tspan class="s" dy="13" dx="-9.4">t,i</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>]}</text>
+  <text class="d-small it" x="390" y="460" text-anchor="end">{% if zh %}拼接{% else %}concatenate{% endif %}</text>
+  <text class="d-small it" x="478" y="590" text-anchor="end">{% if zh %}加 RoPE{% else %}apply RoPE{% endif %}</text>
+  <rect class="d-box purple" x="597" y="580" width="35" height="34" rx="7"/>
+  <circle class="d-line purple" cx="614.5" cy="597.0" r="10.5"/>
+  <text class="d-label" x="590" y="604" text-anchor="end">k<tspan class="s" dy="-8" dx="1.5">R</tspan><tspan class="s" dy="13" dx="-9.4">t</tspan><tspan dy="-5" dx="5.5">&#8203;</tspan></text>
+  <text class="d-small it" x="608" y="635" text-anchor="end">{% if zh %}加 RoPE{% else %}apply RoPE{% endif %}</text>
+  <rect class="d-box purple" x="759" y="578" width="146" height="34" rx="7"/>
+  <circle class="d-line purple" cx="777.0" cy="595.0" r="10.5"/>
+  <circle class="d-line purple" cx="887.0" cy="595.0" r="10.5"/>
+  <circle class="d-line purple" cx="805.0" cy="595.0" r="10.5"/>
+  <circle class="d-line purple" cx="859.0" cy="595.0" r="10.5"/>
+  <text class="d-small" x="832.0" y="598.0" text-anchor="middle">···</text>
+  <text class="d-label" x="753" y="602" text-anchor="end">c<tspan class="s" dy="-8" dx="1.5">KV</tspan><tspan class="s" dy="13" dx="-19.5">t</tspan><tspan dy="-5" dx="15.7">&#8203;</tspan></text>
+  <rect class="d-box purple" x="651" y="478" width="146" height="34" rx="7"/>
+  <circle class="d-line purple" cx="669.0" cy="495.0" r="10.5"/>
+  <circle class="d-line purple" cx="779.0" cy="495.0" r="10.5"/>
+  <circle class="d-line purple" cx="697.0" cy="495.0" r="10.5"/>
+  <circle class="d-line purple" cx="751.0" cy="495.0" r="10.5"/>
+  <text class="d-small" x="724.0" y="498.0" text-anchor="middle">···</text>
+  <text class="d-label" x="645" y="502" text-anchor="end">{[c<tspan class="s" dy="-8" dx="1.5">KV</tspan><tspan class="s" dy="13" dx="-19.5">t</tspan><tspan dy="-5" dx="15.7">&#8203;</tspan>; k<tspan class="s" dy="-8" dx="1.5">R</tspan><tspan class="s" dy="13" dx="-9.4">t</tspan><tspan dy="-5" dx="5.5">&#8203;</tspan>]}</text>
+  <text class="d-small it" x="716" y="534" text-anchor="end">{% if zh %}拼接{% else %}concatenate{% endif %}</text>
+  <path class="d-box green" d="M677,439 L696,400 H856 L874,439 Z"/>
+  <text class="d-label b" x="776" y="427" text-anchor="middle">{% if zh %}Top-k 选择器{% else %}Top-k selector{% endif %}</text>
+  <rect class="d-panel-2" x="206" y="314" width="995" height="46" rx="9"/>
+  <text class="d-label b" x="703" y="344" text-anchor="middle">{% if zh %}多查询注意力（核心注意力）{% else %}Multi-query attention (core attention){% endif %}</text>
+  <rect class="d-box" x="528" y="251" width="146" height="34" rx="7"/>
+  <rect class="d-box" x="533" y="257" width="146" height="34" rx="7"/>
+  <rect class="d-box" x="538" y="263" width="146" height="34" rx="7"/>
+  <rect class="d-box" x="543" y="269" width="146" height="34" rx="7"/>
+  <circle class="d-line" cx="561.0" cy="286.0" r="10.5"/>
+  <circle class="d-line" cx="671.0" cy="286.0" r="10.5"/>
+  <circle class="d-line" cx="589.0" cy="286.0" r="10.5"/>
+  <circle class="d-line" cx="643.0" cy="286.0" r="10.5"/>
+  <text class="d-small" x="616.0" y="289.0" text-anchor="middle">···</text>
+  <text class="d-label" x="523" y="281" text-anchor="end">{o<tspan class="s" dy="-8" dx="1.5">C</tspan><tspan class="s" dy="13" dx="-9.1">t,i</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>}</text>
+  <rect class="d-box" x="733" y="251" width="63" height="34" rx="7"/>
+  <rect class="d-box" x="738" y="257" width="63" height="34" rx="7"/>
+  <rect class="d-box" x="743" y="263" width="63" height="34" rx="7"/>
+  <rect class="d-box" x="748" y="269" width="63" height="34" rx="7"/>
+  <circle class="d-line" cx="765.5" cy="286.0" r="10.5"/>
+  <circle class="d-line" cx="793.5" cy="286.0" r="10.5"/>
+  <text class="d-label" x="816" y="285" text-anchor="start">{o<tspan class="s" dy="5">t,i</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>}</text>
+  <rect class="d-box" x="537" y="202" width="297" height="34" rx="7"/>
+  <circle class="d-line" cx="555.0" cy="219.0" r="10.5"/>
+  <circle class="d-line" cx="816.0" cy="219.0" r="10.5"/>
+  <circle class="d-line" cx="583.0" cy="219.0" r="10.5"/>
+  <circle class="d-line" cx="788.0" cy="219.0" r="10.5"/>
+  <circle class="d-line" cx="611.0" cy="219.0" r="10.5"/>
+  <circle class="d-line" cx="760.0" cy="219.0" r="10.5"/>
+  <circle class="d-line" cx="639.0" cy="219.0" r="10.5"/>
+  <circle class="d-line" cx="732.0" cy="219.0" r="10.5"/>
+  <text class="d-small" x="685.5" y="222.0" text-anchor="middle">··· ···</text>
+  <text class="d-label" x="529" y="226" text-anchor="end">{% if zh %}输出隐藏状态 {% else %}Output hidden {% endif %}u<tspan class="s" dy="5">t</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan></text>
+  <rect class="d-box green" x="980" y="455" width="128" height="73" rx="10"/>
+  <text class="d-label b" x="1044" y="486" text-anchor="middle">Lightning</text>
+  <text class="d-label b" x="1044" y="513" text-anchor="middle">{% if zh %}索引器{% else %}indexer{% endif %}</text>
+  <rect class="d-green" x="1016" y="418" width="9" height="15"/>
+  <rect class="d-green" x="1026" y="408" width="9" height="25"/>
+  <rect class="d-green" x="1036" y="422" width="9" height="11"/>
+  <rect class="d-green" x="1046" y="423" width="9" height="10"/>
+  <rect class="d-green" x="1056" y="402" width="9" height="31"/>
+  <rect class="d-green" x="1066" y="416" width="9" height="17"/>
+  <rect class="d-green" x="1076" y="402" width="9" height="31"/>
+  <text class="d-label" x="1096" y="424" text-anchor="start">I<tspan class="s" dy="5">t,s</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan></text>
+  <rect class="d-box green" x="973" y="554" width="35" height="35" rx="7"/>
+  <rect class="d-box green" x="978" y="560" width="35" height="35" rx="7"/>
+  <rect class="d-box green" x="983" y="566" width="35" height="35" rx="7"/>
+  <circle class="d-line green" cx="1000.5" cy="583.5" r="10.5"/>
+  <text class="d-label" x="968" y="589" text-anchor="end">{q<tspan class="s" dy="-8" dx="1.5">I</tspan><tspan class="s" dy="13" dx="-4.8">t,j</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>}</text>
+  <rect class="d-box green" x="1076" y="566" width="35" height="35" rx="7"/>
+  <circle class="d-line green" cx="1093.5" cy="583.5" r="10.5"/>
+  <text class="d-label" x="1070" y="589" text-anchor="end">k<tspan class="s" dy="-8" dx="1.5">I</tspan><tspan class="s" dy="13" dx="-4.8">t</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan></text>
+  <rect class="d-box green" x="1164" y="558" width="35" height="35" rx="7"/>
+  <rect class="d-box green" x="1169" y="564" width="35" height="35" rx="7"/>
+  <rect class="d-box green" x="1174" y="570" width="35" height="35" rx="7"/>
+  <circle class="d-green" cx="1191.5" cy="587.5" r="3"/>
+  <text class="d-label" x="1214" y="582" text-anchor="start">{w<tspan class="s" dy="-8" dx="1.5">I</tspan><tspan class="s" dy="13" dx="-4.8">t,j</tspan><tspan dy="-5" dx="1.0">&#8203;</tspan>}</text>
+  <text class="d-small it" x="993" y="623" text-anchor="end">{% if zh %}部分维度{% else %}partially{% endif %}</text>
+  <text class="d-small it" x="993" y="643" text-anchor="end">{% if zh %}加 RoPE{% else %}apply RoPE{% endif %}</text>
+  <text class="d-small it" x="1087" y="623" text-anchor="end">{% if zh %}部分维度{% else %}partially{% endif %}</text>
+  <text class="d-small it" x="1087" y="643" text-anchor="end">{% if zh %}加 RoPE{% else %}apply RoPE{% endif %}</text>
+</svg>
+</div>

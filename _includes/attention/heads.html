@@ -1,0 +1,41 @@
+{%- comment -%}
+  8 个 query head 对应的 KV。用法：include attention/heads.html kind="mha|mqa|gqa|mla" cache=true title="…"
+  cache=true 时：需要缓存的部分填实，其余只画淡轮廓。MLA 的 K/V 是从潜在向量还原的，始终用虚线。
+{%- endcomment -%}
+{%- assign kv = 8 -%}
+{%- if include.kind == "mqa" -%}{%- assign kv = 1 -%}{%- elsif include.kind == "gqa" -%}{%- assign kv = 4 -%}{%- endif -%}
+{%- assign per = 8 | divided_by: kv -%}{%- assign half = per | times: 13 -%}
+{%- assign mla = false -%}{%- if include.kind == "mla" -%}{%- assign mla = true -%}{%- endif -%}
+{%- assign faint = "" -%}{%- if include.cache -%}{%- assign faint = ' opacity=".45"' -%}{%- endif -%}
+{%- assign dash = "" -%}{%- if mla -%}{%- assign dash = ' stroke-dasharray="3 3"' -%}{%- endif -%}
+<svg class="diagram" viewBox="{% if mla %}0 -52 208 224{% else %}0 0 208 172{% endif %}" role="img" aria-label="{{ include.title }}">
+  <title>{{ include.title }}</title>
+  {%- if mla -%}
+    {%- for g in (0..7) -%}{%- assign gx = g | times: 26 | plus: 13 %}
+  <path class="d-line dashed" d="M84,-30 L{{ gx }},4"/>
+    {%- endfor %}
+  <rect class="d-box purple" x="28" y="-48" width="112" height="18" rx="5"/>
+  <rect class="d-box green" x="152" y="-48" width="16" height="18" rx="5"/>
+    {%- if include.cache %}
+  <rect class="d-purple" x="28" y="-48" width="112" height="18" rx="5"/>
+  <rect class="d-green" x="152" y="-48" width="16" height="18" rx="5"/>
+    {%- endif -%}
+  {%- endif -%}
+  {%- for q in (0..7) -%}
+    {%- assign qx = q | times: 26 | plus: 13 -%}
+    {%- assign gx = q | divided_by: per | times: per | times: 26 | plus: half %}
+  <path class="d-line dashed" d="M{{ gx }},94 L{{ qx }},126"/>
+  <rect class="d-box accent" x="{{ qx | minus: 8 }}" y="126" width="16" height="42" rx="4"{{ faint }}/>
+  {%- endfor -%}
+  {%- assign last = kv | minus: 1 -%}
+  {%- for g in (0..last) -%}
+    {%- assign x = g | times: per | times: 26 | plus: half | minus: 8 -%}
+    {%- if include.cache and mla == false %}
+  <rect class="d-amber" x="{{ x }}" y="4" width="16" height="42" rx="4"/>
+  <rect class="d-green" x="{{ x }}" y="52" width="16" height="42" rx="4"/>
+    {%- else %}
+  <rect class="d-box amber" x="{{ x }}" y="4" width="16" height="42" rx="4"{{ dash }}{{ faint }}/>
+  <rect class="d-box green" x="{{ x }}" y="52" width="16" height="42" rx="4"{{ dash }}{{ faint }}/>
+    {%- endif -%}
+  {%- endfor %}
+</svg>

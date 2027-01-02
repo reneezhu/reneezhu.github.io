@@ -1,0 +1,27 @@
+{%- comment -%}
+  16×16 的因果注意力矩阵：行是当前 token i，列是它能看到的 token j。
+  用法：include attention/matrix.html kind="full|strided|fixed|sliding|dilated|global" title="…"
+  主色 = 第一种模式（局部），绿色 = 第二种模式（跨步 / 汇总列 / 全局 token）。l = w = 4。
+{%- endcomment -%}
+<svg class="diagram" viewBox="0 0 162 162" role="img" aria-label="{{ include.title }}">
+  <title>{{ include.title }}</title>
+  {%- for i in (0..15) -%}{%- for j in (0..15) -%}
+    {%- assign d = i | minus: j -%}
+    {%- assign dm4 = d | modulo: 4 -%}{%- assign dm2 = d | modulo: 2 -%}{%- assign jm4 = j | modulo: 4 -%}
+    {%- assign bi = i | divided_by: 4 -%}{%- assign bj = j | divided_by: 4 -%}
+    {%- assign c = "" -%}
+    {%- if d >= 0 -%}
+      {%- case include.kind -%}
+        {%- when "full" -%}{%- assign c = "d-accent" -%}
+        {%- when "strided" -%}{%- if d <= 4 -%}{%- assign c = "d-accent" -%}{%- elsif dm4 == 0 -%}{%- assign c = "d-green" -%}{%- endif -%}
+        {%- when "fixed" -%}{%- if bi == bj -%}{%- assign c = "d-accent" -%}{%- elsif jm4 == 3 -%}{%- assign c = "d-green" -%}{%- endif -%}
+        {%- when "sliding" -%}{%- if d <= 4 -%}{%- assign c = "d-accent" -%}{%- endif -%}
+        {%- when "dilated" -%}{%- if d <= 8 and dm2 == 0 -%}{%- assign c = "d-accent" -%}{%- endif -%}
+        {%- when "global" -%}{%- if j == 0 -%}{%- assign c = "d-green" -%}{%- elsif d <= 4 -%}{%- assign c = "d-accent" -%}{%- endif -%}
+      {%- endcase -%}
+    {%- endif -%}
+    {%- assign x = j | times: 10 | plus: 1 -%}{%- assign y = i | times: 10 | plus: 1 -%}
+    {%- if c == "" %}<rect class="d-panel-2" x="{{ x }}" y="{{ y }}" width="10" height="10"/>
+    {%- else %}<rect class="d-panel" x="{{ x }}" y="{{ y }}" width="10" height="10"/><rect class="{{ c }}" x="{{ x }}" y="{{ y }}" width="9" height="9" opacity="{% if d == 0 %}1{% else %}.6{% endif %}"/>{% endif -%}
+  {%- endfor -%}{%- endfor %}
+</svg>

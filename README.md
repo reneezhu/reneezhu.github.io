@@ -13,6 +13,7 @@
   tags: [标签]
   ---
   ```
+- 数学公式：front matter 加 `math: true`，正文里行内和独立公式都用 `$$…$$`。
 - 新页面：在根目录新建 `xxx.md`，用 `permalink: /xxx/` 指定网址，再把它加进 `_config.yml` 的 `nav`。
 - 也可以直接放 `.html` 文件，会原样发布。
 - 改完 push 到 `main`（或在 GitHub 网页上直接编辑），一两分钟后自动上线。
